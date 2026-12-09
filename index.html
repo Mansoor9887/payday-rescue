@@ -344,6 +344,19 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
 .gnote{font-size:13px;color:var(--mut);margin:10px 0 0;text-align:center}
 @media(max-width:560px){.gpath button{width:28px;height:28px;min-height:28px;font-size:13px}.gpath i{min-width:4px;flex-basis:4px}.gmeter{padding:9px 12px;border-radius:14px}.gmeter .face{font-size:26px}.gmeter .tx{font-size:13px}.gmeter .tx b{font-size:17px}.gsp .stp{grid-column:1/-1;grid-row:auto;justify-content:space-between}.gsp .stp input{flex:1;width:auto}.gsp .em{grid-row:span 2}.gbills{grid-template-columns:minmax(0,1fr)}.gtiles{gap:9px}.gtile{padding:12px 11px}.gtile b{font-size:15px}.reveal .pills b{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.gcard,.gcard.back,.confetti i,.gtile[aria-pressed=true]::after{animation:none}}
+.tgt{display:grid;gap:10px;margin-top:14px;max-width:460px}.tgtrow{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:10px}.tgtrow label{margin:0;color:var(--hi);opacity:.85;font-size:14px}
+.tgt input{background:#ffffff10;border-color:#ffffff22;color:var(--hi);font-weight:700}
+.tgt .chips button{border-color:#ffffff44;color:var(--hi)}.tgt .chips button[aria-pressed=true]{background:#c9a45c;border-color:#c9a45c;color:#17130d}
+.trk{display:flex;gap:16px;align-items:center}.tring{width:110px;height:110px;flex:0 0 auto}.tring circle:last-of-type{transition:stroke-dasharray .6s cubic-bezier(.2,.9,.3,1.1)}.tbig{font:30px Marcellus,serif;color:#e8c987}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+.idea{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer;min-height:auto;transition:border-color .2s,transform .15s,background .2s}
+.idea:active{transform:scale(.98)}.idea[aria-pressed=true]{border-color:var(--green);background:light-dark(#eef6f0,#16241b)}
+.idea .itop{display:flex;justify-content:space-between;gap:8px}.idea .ichk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:transparent;flex:0 0 auto}
+.idea[aria-pressed=true] .ichk{background:var(--green);border-color:var(--green);color:#fff}
+.idea .iamt{font-weight:700;color:var(--green)}
+.ruleb{display:inline-block;font-size:12px;border:1px solid #e8c98777;color:#e8c987;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}
+.paysum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.paysum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.paysum b{display:block;font-size:20px}.paysum .cash{border-color:var(--gold);background:var(--gold2)}
+@media(max-width:600px){#openAdd{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -352,8 +365,8 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
 <div class="promo"><span>Payday in <b id="cd">–</b></span><button id="late">Salary late? Move it</button></div>
 <header>
   <div class="brand">Payday <span>Rescue</span></div>
-  <nav id="nav"><a href="#plan">Plan</a><a href="#advisor">Analytics &amp; Advisor</a><a href="#save">Save more</a><a href="#setup">My inputs</a><a href="#help">Help</a></nav>
-  <button class="gold" id="openAdd" hidden>+ Add spending</button>
+  <nav id="nav"><a href="#plan">Plan</a><a href="#spend">Spending</a><a href="#advisor">Analytics &amp; Advisor</a><a href="#save">Save more</a><a href="#setup">My inputs</a><a href="#help">Help</a></nav>
+  <button class="gold" id="openAdd">+ Add spending</button>
 </header>
 </div>
 
@@ -404,13 +417,13 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
 <section id="v-advisor" hidden>
   <div class="band hero"><div class="wrap top wftop">
     <div>
-      <div class="k">Analytics &amp; Advisor</div>
+      <div class="k">Analytics &amp; Advisor <span class="ruleb">Rule-based · no AI</span></div>
       <h1 id="advHead" style="color:#e8c987;margin:10px 0"></h1>
       <p id="advSub" style="opacity:.88"></p>
       <a class="btn gold" href="#plan" style="margin-top:8px">Adjust in the waterfall</a>
     </div>
     <div class="aibox" style="margin-top:0" aria-live="polite">
-      <div class="aihead"><span class="pulse" aria-hidden="true"></span><b>Advisor plan</b><span>updated when you save</span></div>
+      <div class="aihead"><span class="pulse" aria-hidden="true"></span><b>Advisor plan</b><span>fixed rules on your numbers · updated when you save</span></div>
       <div id="aiFeed"></div>
     </div>
   </div></div>
@@ -436,48 +449,43 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
 <section id="v-save" hidden>
   <div class="band hero"><div class="wrap top wftop">
     <div>
-      <div class="k">Detailed advisor · Save more</div>
-      <h1 id="svHead" style="color:#e8c987;margin:10px 0">Make your saving work harder</h1>
+      <div class="k">Save more · your savings target</div>
+      <h1 id="svHead" style="color:#e8c987;margin:10px 0">Reach your savings target</h1>
       <p style="opacity:.88" id="svSub"></p>
-      <div class="ctx" id="svCtx"></div>
+      <div class="tgt">
+        <div class="tgtrow"><label for="svGoal">My target (PKR)</label><input id="svGoal" type="text" inputmode="numeric"></div>
+        <div class="tgtrow"><label for="svHave">Saved so far (PKR)</label><input id="svHave" type="text" inputmode="numeric"></div>
+        <div class="chips" id="svPre"></div>
+      </div>
     </div>
     <div class="aibox" style="margin-top:0">
-      <div class="aihead"><span class="pulse" aria-hidden="true"></span><b>AI suggestions</b><span id="aiNote">from your plan and the figures on this page</span></div>
-      <div id="svAI"><p class="small" style="color:var(--hi);opacity:.8">Get suggestions on where to keep your saving and how to cut costs, based on your own plan.</p></div>
-      <button class="gold" id="svAsk" style="margin-top:10px">Get AI suggestions</button>
+      <div class="aihead"><span class="pulse" aria-hidden="true"></span><b>Target tracker</b><span>rule-based · from your own numbers</span></div>
+      <div id="svTrack"></div>
     </div>
   </div></div>
 
   <div class="band"><div class="wrap">
-    <div class="row" style="justify-content:space-between;align-items:end;gap:14px">
-      <div><h2 style="margin:0">Where you could keep your saving</h2><p class="small" style="margin:6px 0 0">Options compared side by side – not a recommendation. Profit shown before tax; rates change.</p></div>
-      <div class="calc"><label for="svAmt">Amount (PKR)</label><input id="svAmt" type="text" inputmode="numeric"><div class="chips" id="svMonths"></div></div>
-    </div>
-    <div class="svchart" id="svChart"></div>
-    <h3 style="margin-top:26px">The details</h3>
-    <div class="opts" id="svOpts"></div>
-    <p class="small" id="svAsOf"></p>
-  </div></div>
-
-  <div class="band" style="padding-top:0"><div class="wrap grid2">
-    <div class="card"><h2>Market snapshot</h2><div id="svMkt"></div><p class="small">Prices move every day – tap a source for the latest.</p></div>
-    <div class="card"><h2>In the news</h2><ul class="news" id="svNews"></ul></div>
+    <h2 style="margin:0">Find extra for your target</h2>
+    <p class="small" style="margin:6px 0 0">Tap the ideas you would try. Each one comes from your own plan, and the date you reach your target moves as you tap.</p>
+    <div class="ideas" id="svIdeas"></div>
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap">
     <h2>Cut costs on what you already plan to buy</h2>
     <p class="small">Card and wallet offers matched to your spending plan. Each shows its validity date; check the link before you go.</p>
     <div class="deals" id="svDeals"></div>
-    <p class="small" style="margin-top:14px"><a href="#help" style="color:var(--mut)">Why each feature exists →</a> · This is information, not financial advice.</p>
+    <p class="small" id="svAsOf" style="margin-top:14px"></p>
+    <p class="small"><a href="#help" style="color:var(--mut)">Why each feature exists →</a> · This is information, not financial advice.</p>
   </div></div>
 </section>
 
 <!-- ============ SPENDING ============ -->
 <section id="v-spend" hidden><div class="band"><div class="wrap">
-  <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">This pay cycle</h2><button class="gold" id="openAdd2">+ Add spending</button></div>
+  <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">Spending this pay cycle</h2><p class="small" style="margin:4px 0 0">Record what you spend and how you paid. Cash can go in as one weekly total.</p></div><div class="row" style="gap:8px;flex:0 0 auto"><button id="weekCash2">Weekly cash total</button><button class="gold" id="openAdd2">+ Add spending</button></div></div>
+  <div class="paysum" id="paysum"></div>
   <div class="chips" id="filt"></div>
-  <table class="stack" style="margin-top:12px"><thead><tr><th>Date</th><th>Item</th><th>Category</th><th class="n">PKR</th><th></th></tr></thead><tbody id="recT"></tbody></table>
-  <h3 style="margin-top:26px">Category keyword rules</h3><textarea id="rules" aria-label="Keyword rules"></textarea><p class="small">One line per category: <code>Category = word, word</code>.</p>
+  <table class="stack" style="margin-top:12px"><thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Paid by</th><th class="n">PKR</th><th></th></tr></thead><tbody id="recT"></tbody></table>
+  <details style="margin-top:26px"><summary>Category keyword rules</summary><textarea id="rules" aria-label="Keyword rules"></textarea><p class="small">One line per category: <code>Category = word, word</code>.</p></details>
 </div></div></section>
 
 <!-- ============ PLUS ============ -->
@@ -516,8 +524,87 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dLate"><form method="dialog" style="padding:6px"><h3>Salary late?</h3><p class="small">Move your payday and the same money stretches over more days.</p><label for="lateD">Expected salary date</label><input id="lateD" type="date"><div class="row" style="margin-top:12px"><button value="cancel">Cancel</button><button class="pri" value="ok">Move payday</button></div></form></dialog>
 
-<!-- SAVE-MORE DATA: refreshed by the daily scheduled task. Keep this exact JSON shape. -->
-<script type="application/json" id="svdata">{"asOf": "Figures checked 8 December 2026", "checkedISO": "2026-12-08", "policyRate": 12.0, "policyNote": "from 27 Oct 2026", "inflation": 9.7, "inflationLabel": "November 2026", "options": [{"n": "Bank savings account", "rate": 10.5, "rateTxt": "at least 10.50%", "access": "Any time", "risk": "Very low", "sh": false, "note": "SBP minimum profit rate = floor rate (11.00%) less 0.50%, for individual balances up to Rs10 million.", "src": [["SBP rates snapshot", "https://www.sbp.org.pk/consumerprotection/index.asp"], ["How the minimum works (ABL)", "https://www.abl.com/sbp-policy-rate-explained/"]]}, {"n": "National Savings Account", "rate": 10.5, "rateTxt": "10.50%", "access": "Any time", "risk": "Very low – government", "sh": false, "note": "Regular National Savings Account, rate effective 18 Nov 2026 (up from 10.00%).", "src": [["Daily Pakistan, 18 Nov 2026", "https://en.dailypakistan.com.pk/18-Nov-2026/pakistan-revises-national-savings-profit-rates-starting-november-2026"], ["Rate card w.e.f. 18 Nov 2026 (Pakera)", "https://pakera.pk/national-savings-profit-rates-18-november-2026/"]]}, {"n": "Short-Term Savings Certificate", "rate": 11.56, "rateTxt": "11.56% (3 mo) · 11.90% (6 mo) · 12.14% (1 yr)", "byTerm": {"1": null, "3": 11.56, "6": 11.9, "12": 12.14}, "access": "Locked for 3, 6 or 12 months", "risk": "Very low – government", "sh": false, "note": "Rates effective 18 Nov 2026. Best for money you will not need until the certificate matures.", "src": [["Daily Pakistan, 18 Nov 2026", "https://en.dailypakistan.com.pk/18-Nov-2026/pakistan-revises-national-savings-profit-rates-starting-november-2026"], ["Rate card w.e.f. 18 Nov 2026 (Pakera)", "https://pakera.pk/national-savings-profit-rates-18-november-2026/"]]}, {"n": "Sarwa Islamic Savings Account", "rate": 12.04, "rateTxt": "12.04% expected", "access": "Any time", "risk": "Very low – government", "sh": true, "note": "Shariah-compliant; expected (not fixed) rate effective 18 Nov 2026.", "src": [["Daily Pakistan, 18 Nov 2026", "https://en.dailypakistan.com.pk/18-Nov-2026/pakistan-revises-national-savings-profit-rates-starting-november-2026"], ["Rate card w.e.f. 18 Nov 2026 (Pakera)", "https://pakera.pk/national-savings-profit-rates-18-november-2026/"]]}, {"n": "Money market fund", "rate": 10.5, "rateTxt": "about 9.3% – 12.0% (October 2026)", "access": "Redeem units on request", "risk": "Low – not guaranteed", "sh": "some", "note": "Annualised October 2026 returns in fund manager reports (NBP, UBL, HBL) for conventional and Islamic money market funds ranged from 9.34% to 12.0%, after fees and before tax (compiled 12 Nov 2026). Past returns do not promise future ones.", "src": [["Pakistan Era, October 2026 returns, 12 Nov 2026", "https://pakera.pk/best-money-market-fund-pakistan-october-2026-nbp-ubl-hbl-compared/"], ["MUFAP industry performance summary", "https://www.mufap.com.pk/Industry/IndustryStatDaily?tab=1"]]}, {"n": "Gold", "rate": null, "rateTxt": "No fixed return – price moves", "access": "Sell at market price", "risk": "High – price can fall", "sh": true, "note": "24k gold was Rs399,336 per tola on 7 Dec 2026 (All Pakistan Sarafa Gems and Jewellers Association rate), down Rs2,600 on the day from Rs401,936, after trading above Rs500,000 earlier in 2026.", "src": [["Daily Pakistan, 7 Dec 2026", "https://en.dailypakistan.com.pk/07-Dec-2026/per-tola-gold-price-drops-to-rs399336-in-pakistan-silver-rates-also-decline"], ["Pakistan Era gold rate, 7 Dec 2026", "https://pakera.pk/gold-rate-7-december-2026/"]]}, {"n": "Shares (PSX)", "rate": null, "rateTxt": "No fixed return – prices move", "access": "Sell at market price", "risk": "High – can lose value", "sh": "some", "note": "KSE-100 closed at 171,835.65 on 7 Dec 2026, down 1,953.65 points (1.12%) on the day. Fiscal year to date it was down 4.70% (8,466 points) and calendar year to date down 1.27% (Mettis Global, 7 Dec 2026).", "src": [["Mettis Global, PSX closing bell, 7 Dec 2026", "https://mettisglobal.news/PSX-Closing-Bell-The-Bears-Field-Day-65486"], ["Profit, 7 Dec 2026", "https://profit.pakistantoday.com.pk/2026/12/07/psx-tumbles-as-reko-diq-attack-banking-sector-concerns-fuel-widespread-sell-off"]]}], "market": [["SBP policy rate", "12.00%", "from 27 Oct 2026 (+0.50%) · unchanged as of 8 Dec 2026 · next review 14 Dec", "https://www.brecorder.com/news/40445969/sbp-hikes-policy-rate-to-12-on-inflation-energy-price-worries"], ["Inflation (CPI, Nov 2026)", "9.7%", "year on year · 9.6% in Oct", "https://www.brecorder.com/news/40451510/pakistan-inflation-clocks-in-at-97-in-november-2026"], ["KSE-100", "171,836", "7 Dec 2026 · −1.12% on the day · −4.70% FYTD", "https://mettisglobal.news/PSX-Closing-Bell-The-Bears-Field-Day-65486"], ["Gold, 24k per tola", "Rs399,336", "7 Dec 2026 · −Rs2,600 on the day", "https://en.dailypakistan.com.pk/07-Dec-2026/per-tola-gold-price-drops-to-rs399336-in-pakistan-silver-rates-also-decline"], ["USD/PKR", "276.32", "7 Dec 2026 interbank close · 276.35 on 4 Dec", "https://www.brecorder.com/news/40452455/intra-day-update-rupee-records-gain-against-us-dollar"]], "news": [["KSE-100 sheds 1,954 points (1.12%) to 171,836 after Reko Diq attack", "Mettis Global · 7 Dec 2026", "https://mettisglobal.news/PSX-Closing-Bell-The-Bears-Field-Day-65486"], ["Gold eases Rs2,600 to Rs399,336 per tola", "Daily Pakistan · 7 Dec 2026", "https://en.dailypakistan.com.pk/07-Dec-2026/per-tola-gold-price-drops-to-rs399336-in-pakistan-silver-rates-also-decline"], ["About 92% in Topline survey expect SBP to hold 12% at 14 Dec meeting", "TechJuice · 7 Dec 2026", "https://www.techjuice.pk/sbp-likely-to-keep-interest-rate-unchanged-at-12-in-december/"], ["Rupee gains 3 paisa to close at 276.32 against US dollar", "Business Recorder · 7 Dec 2026", "https://www.brecorder.com/news/40452455/intra-day-update-rupee-records-gain-against-us-dollar"], ["Pakistan inflation clocks in at 9.7% in November 2026", "Business Recorder · 1 Dec 2026", "https://www.brecorder.com/news/40451510/pakistan-inflation-clocks-in-at-97-in-november-2026"], ["National Savings raises rates: Savings Account 10.50%, 1-year certificate 12.14%", "Daily Pakistan · 18 Nov 2026", "https://en.dailypakistan.com.pk/18-Nov-2026/pakistan-revises-national-savings-profit-rates-starting-november-2026"]], "deals": [{"match": "grocer|food|kitchen|ration", "label": "Groceries", "t": "Fresh Basket – 20% off", "who": "Bank AL Habib Platinum debit card", "pct": 0.2, "cap": 1500, "per": 4, "until": "28 Feb 2027", "detail": "Discount capped at PKR 1,500 a transaction, up to 4 transactions a month. Signature debit card: 30%, cap PKR 2,000.", "url": "https://www.bankalhabib.com/discounts-platinum/fresh_basket"}, {"match": "grocer|food|kitchen|ration", "label": "Groceries", "t": "Grocery stores – 15% off", "who": "Easypaisa debit cards", "pct": 0.15, "cap": null, "per": null, "until": "as tracked 17 Jun 2026", "detail": "Takhfif tracked 15% at 3 grocery outlets for Easypaisa debit cards; other bank cards go up to 40%. Check the tracker for current stores.", "url": "https://takhfif-pk.vercel.app/guides/best-grocery-card-pakistan"}, {"match": "eat|restaurant|dining|outing", "label": "Eating out", "t": "Kababjees – 20% off", "who": "Bank AL Habib Signature card", "pct": 0.2, "cap": 2000, "per": 4, "until": "31 Mar 2027", "detail": "20% capped at PKR 2,000 per card per transaction per day, up to 4 transactions a calendar month, in Karachi, Hyderabad, Lahore, Multan and Attock.", "url": "https://www.bankalhabib.com/signature-discount/kababjees_restaurant_signature"}, {"match": "eat|restaurant|dining|outing", "label": "Eating out", "t": "Nando's – 30% off", "who": "Bank AL Habib Signature card", "pct": 0.3, "cap": 3000, "per": null, "until": "31 Dec 2026", "detail": "30% capped at PKR 3,000 per card per transaction per day, one transaction a day, Monday to Thursday, POS only, in Karachi, Islamabad, Lahore, Rawalpindi, Faisalabad and Multan (checked 7 Dec 2026).", "url": "https://www.bankalhabib.com/signature-discount/nandos_signature"}, {"match": "eat|restaurant|dining|outing|delivery|food", "label": "Food delivery", "t": "foodpanda × HBL card offers", "who": "HBL cards on foodpanda", "pct": null, "cap": null, "per": null, "until": "partnership expanded Oct 2026", "detail": "foodpanda and HBL expanded their partnership in October 2026 – check the HBL deals page in the app before ordering.", "url": "https://propakistani.pk/2026/10/09/foodpanda-and-hbl-expand-strategic-partnership-for-greater-digital-payment-adoption/amp/"}, {"match": "eat|restaurant|dining|outing|delivery|food|shop", "label": "Cashback", "t": "Savyour cashback on foodpanda", "who": "Savyour app", "pct": null, "cap": null, "per": null, "until": "ongoing partnership", "detail": "Earns cashback on top of foodpanda deals and bank promotions.", "url": "https://www.brandsynario.com/?p=267091"}, {"match": "eat|restaurant|dining|outing", "label": "Eating out", "t": "Monthly card discount newsletter", "who": "BankIslami cards", "pct": null, "cap": null, "per": null, "until": "published monthly", "detail": "Restaurant, pharmacy and lifestyle discounts listed each month (for example 25–60% at named restaurants).", "url": "https://bankislami.com.pk/wp-content/uploads/2026/05/Discounts-Newsletter-May-2026.pdf"}]}</script>
+<!-- SAVE-MORE DATA: card and wallet offers. Keep this exact JSON shape. -->
+<script type="application/json" id="svdata">
+{
+ "asOf": "Offers checked 9 December 2026",
+ "checkedISO": "2026-12-09",
+ "deals": [
+  {
+   "match": "grocer|food|kitchen|ration",
+   "label": "Groceries",
+   "t": "Fresh Basket – 20% off",
+   "who": "Bank AL Habib Platinum debit card",
+   "pct": 0.2,
+   "cap": 1500,
+   "per": 4,
+   "until": "28 Feb 2027",
+   "detail": "20% off, capped at PKR 1,500 a transaction, up to 4 transactions a month (bank page checked 9 Dec 2026). Signature debit card: 30%, cap PKR 2,000 a transaction a day, 4 a month.",
+   "url": "https://www.bankalhabib.com/discounts-platinum/fresh_basket"
+  },
+  {
+   "match": "grocer|food|kitchen|ration",
+   "label": "Groceries",
+   "t": "Grocery cashback – up to 10%",
+   "who": "AL Habib PayPak debit card",
+   "pct": null,
+   "cap": null,
+   "per": null,
+   "until": "31 Dec 2026",
+   "detail": "December 2026 campaign at grocery stores and supermarkets (POS only): spend PKR 20,000–34,999 for 5% cashback (cap PKR 1,000) or PKR 35,000+ for 10% (cap PKR 3,500). One cashback per card, credited after the campaign ends.",
+   "url": "https://www.bankalhabib.com/posts/earn-upto-pkr3500-cashback-on-groceries"
+  },
+  {
+   "match": "eat|restaurant|dining|outing|delivery|food",
+   "label": "Food delivery",
+   "t": "foodpanda × HBL card offers",
+   "who": "HBL cards on foodpanda",
+   "pct": null,
+   "cap": null,
+   "per": null,
+   "until": "partnership expanded Oct 2026",
+   "detail": "foodpanda and HBL expanded their partnership in October 2026 – check the HBL deals page in the app before ordering.",
+   "url": "https://propakistani.pk/2026/10/09/foodpanda-and-hbl-expand-strategic-partnership-for-greater-digital-payment-adoption/amp/"
+  },
+  {
+   "match": "eat|restaurant|dining|outing|delivery|food|shop",
+   "label": "Cashback",
+   "t": "Savyour cashback on foodpanda",
+   "who": "Savyour app",
+   "pct": null,
+   "cap": null,
+   "per": null,
+   "until": "ongoing partnership",
+   "detail": "Earns cashback on top of foodpanda deals and bank promotions.",
+   "url": "https://www.brandsynario.com/?p=267091"
+  },
+  {
+   "match": "eat|restaurant|dining|outing",
+   "label": "Eating out",
+   "t": "Monal & Asian Wok – up to 50% off",
+   "who": "Bank of Khyber Mastercard debit cards",
+   "pct": 0.5,
+   "cap": 3000,
+   "per": 4,
+   "until": "31 Dec 2026",
+   "detail": "Platinum: 50% off, cap PKR 3,000 at Monal (Mon–Tue) and PKR 5,000 at Asian Wok (Wed–Thu); Gold: 20%, cap PKR 1,000. Up to 4 transactions a month, one per campaign day.",
+   "url": "https://www.bok.com.pk/mastercard-debitcard-discounts"
+  },
+  {
+   "match": "eat|restaurant|dining|outing",
+   "label": "Eating out",
+   "t": "Monthly card discount newsletter",
+   "who": "BankIslami cards",
+   "pct": null,
+   "cap": null,
+   "per": null,
+   "until": "published monthly",
+   "detail": "Restaurant, pharmacy and lifestyle discounts listed each month (for example 25–60% at named restaurants).",
+   "url": "https://bankislami.com.pk/wp-content/uploads/2026/05/Discounts-Newsletter-May-2026.pdf"
+  }
+ ]
+}
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -912,10 +999,13 @@ function renderAdvice(c){const sal=Math.max(1,S.salary),A=[];
   $('advice').innerHTML=A.slice(0,6).map(([t,h,p])=>`<div class="card"><span class="badge ${t}">${esc(h)}</span><p style="margin:10px 0 0">${esc(p)}</p></div>`).join('');}
 
 let filt='All';
-function renderLists(){const cats=['All',...new Set(S.records.map(r=>r.c))];if(!cats.includes(filt))filt='All';
+const PAYS=['Cash','Card','Bank app','Wallet'],PAYL={Bank:'Bank app'};
+function renderLists(){const wk=addD(today(),-((today().getDay()+6)%7)),m=r=>PAYL[r.m]||r.m||'Cash',sum=f=>S.records.filter(f).reduce((s,r)=>s+r.a,0);
+  $('paysum').innerHTML=`<div class="cash"><span class="small">Cash this week</span><b>${pk(sum(r=>m(r)==='Cash'&&parse(r.d)>=wk))}</b></div>`+PAYS.map(k=>`<div><span class="small">${k} this cycle</span><b>${pk(sum(r=>m(r)===k))}</b></div>`).join('');
+const cats=['All',...new Set(S.records.map(r=>r.c))];if(!cats.includes(filt))filt='All';
   $('filt').innerHTML=cats.map(k=>`<button aria-pressed="${k===filt}" data-f="${esc(k)}">${esc(k)}</button>`).join('');$('filt').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;renderLists()});
   const rec=S.records.map((r,i)=>({...r,i})).filter(r=>filt==='All'||r.c===filt).reverse();
-  $('recT').innerHTML=rec.length?rec.map(r=>`<tr><td>${fmt(parse(r.d))}</td><td>${esc(r.n)}</td><td><span class="badge l">${esc(r.c)}</span></td><td class="n">${num(r.a)}</td><td><button data-del="${r.i}">Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="small">Nothing recorded yet this cycle. Tap “+ Add spending”.</td></tr>';
+  $('recT').innerHTML=rec.length?rec.map(r=>`<tr><td>${fmt(parse(r.d))}</td><td>${esc(r.n)}</td><td><span class="badge l">${esc(r.c)}</span></td><td>${esc(PAYL[r.m]||r.m||'Cash')}</td><td class="n">${num(r.a)}</td><td><button data-del="${r.i}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="small">Nothing recorded yet this cycle. Tap “+ Add spending”.</td></tr>';
   $('recT').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const r=S.records.splice(+b.dataset.del,1)[0];S.bal+=r.a;save();render();toast('Deleted · '+pk(r.a)+' returned to your balance')});
   if(document.activeElement!==$('rules'))$('rules').value=S.rules}
 function renderPlus(){$('plusBtn').textContent=S.plus?'Plus is on (demo) · turn off':'Try Plus free (demo)';$('plusArea').classList.toggle('lock',!S.plus);
@@ -928,14 +1018,14 @@ function openAdd(){$('drawer').classList.add('open');$('scrim').classList.add('o
 function closeAdd(){$('drawer').classList.remove('open');$('scrim').classList.remove('open');$('drawer').setAttribute('aria-hidden','true')}
 function drawChips(){const cats=[...new Set([...S.plan.map(p=>p.n),'Travel to work','Bills','Other'])];if(!cats.includes(cat))cat=cats[0];
   $('catChips').innerHTML=cats.map(k=>`<button type="button" aria-pressed="${k===cat}" data-c="${esc(k)}">${esc(k)}</button>`).join('');$('catChips').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;drawChips()});
-  $('payChips').innerHTML=['Cash','Bank','Wallet'].map(k=>`<button type="button" aria-pressed="${k===pay}" data-p="${k}">${k}</button>`).join('');$('payChips').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pay=b.dataset.p;drawChips()});
+  $('payChips').innerHTML=PAYS.map(k=>`<button type="button" aria-pressed="${k===pay}" data-p="${k}">${k}</button>`).join('');$('payChips').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pay=b.dataset.p;drawChips()});
   const a=+$('sAmt').value||0,c=S.done?calc():null;$('dPreview').textContent=a>0&&c?`After this, safe to spend until payday: ${pk(c.free-a)} (now ${pk(c.free)}).`:''}
 $('steps').innerHTML=[100,500,1000,5000].map(v=>`<button type="button" data-s="${v}">+${num(v)}</button>`).join('')+'<button type="button" data-s="0">Clear</button>';
 $('steps').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const v=+b.dataset.s;$('sAmt').value=v?(+$('sAmt').value||0)+v:'';drawChips()});
 $('sAmt').oninput=drawChips;$('sNote').oninput=()=>{const c=catOf($('sNote').value);if(c!=='Other'){cat=c;drawChips()}};
 ['openAdd','openAdd2'].forEach(id=>$(id).onclick=openAdd);$('closeAdd').onclick=closeAdd;$('scrim').onclick=closeAdd;addEventListener('keydown',e=>{if(e.key==='Escape')closeAdd()});
 $('fSpend').onsubmit=e=>{e.preventDefault();const a=+$('sAmt').value;if(!(a>0))return;S.records.push({d:iso(today()),n:$('sNote').value||cat,c:cat,a,m:pay});S.bal-=a;save();$('sAmt').value='';$('sNote').value='';closeAdd();render();const c=calc();toast(`Saved ${pk(a)} · safe this week now ${pk(Math.max(0,c.free)/c.D*Math.min(7,c.D))}`)};
-$('weekCash').onclick=()=>{$('sNote').value='Weekly cash total';cat=S.plan.some(p=>p.n==='Groceries')?'Groceries':'Other';drawChips();$('sAmt').focus()};
+$('weekCash').onclick=()=>{$('sNote').value='Weekly cash total';pay='Cash';cat=S.plan.some(p=>p.n==='Groceries')?'Groceries':'Other';drawChips();$('sAmt').focus()};$('weekCash2').onclick=()=>{openAdd();$('weekCash').click()};
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
 
 $('rules').onchange=()=>{S.rules=$('rules').value;save()};
@@ -967,10 +1057,11 @@ const EV=[
    ['Rule-based advice, tailored to how you track today','Interim report: each group expected a different gain (bank app, notebook/phone notes, spreadsheet, memory); "Analytics Applied" (4): transparent MVP rules.'],
  ['Analytics screen with interactive waterfall','Interim report, "Analytics Applied" (3) scenario model and "The Proposed Solution": safe to spend, daily allowance, run-out date and shortfall; MVP outcome: rule-based spending scenarios.'],
  ['Improve-your-plan options when there is no shortfall','A (save the extra): proposal savings target. B (late-salary buffer): interim report, 10/15 said salary is sometimes late. C (spend a little more): a design choice added after the interim, not a research finding.'],
- ['Save more tab – savings options','Added after the interim report at the team\'s request. Round 3 advisor feedback (18 Oct 2026) asked to drop investment content from the proposal, so options are compared with dated, sourced rates and are not recommended.'],
- ['Save more tab – deals and AI suggestions','Added after the interim report. Rates, market figures, news and deals are refreshed by a daily scheduled Claude session; each shows its date and links to its source. AI suggestions use Claude through the page, which goes beyond the interim report\'s rule-based engine ("no machine learning is used"); the rule-based read is shown when AI is not available.'],
+ ['Save more – savings target','Proposal: savings target and a protected savings buffer. Round 3 advisor feedback (18 Oct 2026) asked to drop investment content, so this tab tracks progress to a target and shows when it will be reached. It does not compare or suggest investments.'],
+ ['Save more – ideas and card offers','Each idea is worked out by fixed rules from the user\'s own plan: spare money at payday, trimming nice-to-haves (interim report, Card 1 Option A), the cheaper commute (5/15 looked at the commute first) and card offers on planned shopping. Offers are dated and link to their source.'],
+ ['Add spending with "Paid by" and a weekly cash total','Pilot findings: heavy cash use and lump-sum cash spending. Cash can be entered as one weekly total, and spending is split by how it was paid (cash, card, bank app, wallet).'],
  ['Plan tab scoreboard','Shows the same safe-to-spend, run-out and pace figures as the proposed solution, in a payday-chase format.'],
- ['Advisor plan','Updates when you save. Interim report, "MVP and Technical Approach": the recommendation engine is rule-based; "Analytics Applied" (4): transparent MVP rules. No machine learning is used, as the report states.'],
+ ['Advisor plan','Updates when you save. Interim report, "MVP and Technical Approach": the recommendation engine is rule-based; "Analytics Applied" (4): transparent MVP rules. No AI or machine learning is used, in line with the proposal, and the screen says so.'],
  ['Short saving tips','Interim report, "MVP and Technical Approach": brief educational content on saving habits, as proposed; literature review (Fernandes, Lynch & Netemeyer, 2014).'],
   ['Sample data only; nothing uploaded','Interim report, "MVP and Technical Approach": only synthetic or sanitised data; "Ethics, Consent and Data Handling".']
 ];
@@ -1103,78 +1194,52 @@ function renderAdvHead(c){const n=S.name?S.name+', ':'',Y=S.name?'you':'You',dai
   if(c.gap<=0){$('advHead').textContent=`${n}${Y}'re on course.`;$('advSub').textContent=`${pk(daily)} a day is safe to spend, with ${pk(-c.gap)} to spare at payday on ${fmt(c.pd)}. Here is how to make it work harder.`}
   else{$('advHead').textContent=`${n}${Y}'re ${pk(c.gap)} short.`;$('advSub').textContent=`At your planned pace money runs out ${fmt(addD(c.t,Math.floor(c.runDays)))}. Here is how to close it.`}}
 
-/* ============ SAVE MORE: dated snapshot (researched 28 Nov 2026) ============ */
-const SVD=(()=>{try{return JSON.parse(document.getElementById('svdata').textContent)}catch(e){return {asOf:'',options:[],market:[],news:[],deals:[],policyRate:0,inflation:0}}})();
-const SV_ASOF=SVD.asOf,SV_INFL=SVD.inflation,SV_OPTS=SVD.options,SV_MKT=SVD.market,SV_NEWS=SVD.news,SV_DEALS=SVD.deals.map(d=>({...d,cat:new RegExp(d.match,'i')}));
-let svMonths=1,svAmt=null;
-function renderSave(c){if(!$('svOpts'))return;
-  const spare=Math.max(0,-c.gap);if(svAmt==null)svAmt=Math.max(1000,Math.round(S.sav||0));
-  $('svSub').textContent=`You protect ${pk(S.sav)} this cycle${spare?` and have ${pk(spare)} spare after all plans`:''}. Compare where it could sit, then see deals on what you already plan to buy.`;
-  $('svCtx').innerHTML=`<span>Policy rate <b>${SVD.policyRate.toFixed(2)}%</b></span><span>Inflation <b>${SV_INFL}%</b></span><span>Anything earning less than inflation loses buying power</span><span>Figures refreshed daily · last ${esc(SVD.checkedISO||'')}</span>`;
-  if(document.activeElement!==$('svAmt'))$('svAmt').value=num(svAmt);
-  $('svMonths').innerHTML=[1,3,6,12].map(m=>`<button type="button" aria-pressed="${svMonths===m}" data-m="${m}">${m} mo</button>`).join('');
-  $('svMonths').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{svMonths=+b.dataset.m;renderSave(calc())});
-  const rows=SV_OPTS.map(o=>{let r=o.byTerm?o.byTerm[svMonths]:o.rate;const locked=o.byTerm&&r==null;
-    const profit=r!=null?svAmt*r/100*svMonths/12:null,real=r!=null?r-SV_INFL:null;return {o,r,locked,profit,real}});
-  const best=Math.max(...rows.filter(x=>x.profit!=null).map(x=>x.profit));
-  $('svOpts').innerHTML=rows.map(({o,r,locked,profit,real})=>`<div class="opt2 ${profit!=null&&profit===best?'best':''}"><div class="o-h"><h3>${o.n}</h3>${o.sh===true?'<span class="badge l">Shariah</span>':o.sh==='some'?'<span class="badge l">Shariah options</span>':''}</div>
-    <div class="o-rate">${o.rateTxt}</div>
-    <div class="o-earn">${locked?'<span class="small">Shortest term is 3 months</span>':profit!=null?`<b>+${pk(profit)}</b><span class="small"> in ${svMonths} month${svMonths>1?'s':''} on ${pk(svAmt)}</span>`:'<span class="small">Return depends on the price when you sell</span>'}</div>
-    <div class="o-tags"><span>${o.access}</span><span class="${/High/.test(o.risk)?'hi':''}">${o.risk}</span>${real!=null?`<span class="${real>0?'ok':'hi'}">${real>0?'+':''}${real.toFixed(1)}% after inflation</span>`:''}</div>
-    <details class="more"><summary>Details and source</summary><p class="small">${esc(o.note)}</p><p class="small">${o.src.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join(' · ')}</p></details></div>`).join('');
-  const ch=rows.filter(x=>x.profit!=null).sort((a,b)=>b.profit-a.profit),mxp=Math.max(1,...ch.map(x=>x.profit));
-  $('svChart').innerHTML=`<div class="k" style="color:var(--mut)">What ${pk(svAmt)} could earn in ${svMonths} month${svMonths>1?'s':''}</div>`+ch.map(x=>`<div class="cb"><span class="cb-l">${esc(x.o.n)}</span><span class="cb-t"><i style="width:${x.profit/mxp*100}%;background:${x.o.access==='Any time'?'var(--gold)':'#7a5c2e'}"></i></span><b>+${num(x.profit)}</b></div>`).join('')+rows.filter(x=>x.locked).map(x=>`<div class="cb"><span class="cb-l">${esc(x.o.n)}</span><span class="cb-t"><em>needs at least 3 months</em></span><b>–</b></div>`).join('')+rows.filter(x=>x.r==null&&!x.o.byTerm).map(x=>`<div class="cb"><span class="cb-l">${esc(x.o.n)}</span><span class="cb-t vary"><em>could go up or down</em></span><b>?</b></div>`).join('')+`<div class="legend"><span><i style="background:var(--gold)"></i>Take out any time</span><span><i style="background:#7a5c2e"></i>Locked for a term</span><span><i class="vary" style="background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px)"></i>Price moves</span></div>`;
-  $('svAsOf').textContent=SV_ASOF+'. Profit = amount × annual rate × months ÷ 12, before tax and fees. "After inflation" = rate minus '+SVD.inflationLabel+' inflation ('+SV_INFL+'%).';
-  $('svMkt').innerHTML=`<div class="mkt">${SV_MKT.map(([a,b,d,u])=>`<a class="mk" href="${u}" target="_blank" rel="noopener"><span>${a}</span><b>${b}</b><em>${d}</em></a>`).join('')}</div>`;
-  $('svNews').innerHTML=SV_NEWS.map(([t,s,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a><span>${s}</span></li>`).join('');
-  const plan=S.plan.map(p=>({n:p.n,a:p.a}));
-  const matched=SV_DEALS.map(d=>{const items=plan.filter(p=>d.cat.test(p.n));const spend=items.reduce((s,p)=>s+p.a,0);
+/* ============ SAVE MORE: savings target (rule-based, no investment content) ============ */
+const SVD=(()=>{try{return JSON.parse(document.getElementById('svdata').textContent)}catch(e){return {asOf:'',deals:[]}}})();
+const SV_ASOF=SVD.asOf||'',SV_DEALS=(SVD.deals||[]).map(d=>({...d,cat:new RegExp(d.match,'i')}));
+const svPick=new Set();
+const mDate=n=>{const d=new Date(today());d.setMonth(d.getMonth()+n);return d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})};
+function svDeals(){const plan=S.plan.map(p=>({n:p.n,a:p.a}));
+  return SV_DEALS.map(d=>{const items=plan.filter(p=>d.cat.test(p.n));const spend=items.reduce((s,p)=>s+p.a,0);
     let est=null;if(d.pct&&spend>0){est=spend*d.pct;if(d.cap&&d.per)est=Math.min(est,d.cap*d.per);else if(d.cap)est=Math.min(est,d.cap)}
-    return {...d,items,spend,est}}).sort((a,b)=>(b.items.length>0)-(a.items.length>0)||(b.est||0)-(a.est||0));
-  $('svDeals').innerHTML=matched.map(d=>`<div class="deal ${d.items.length?'':'dim'}"><div class="d-top"><span class="badge ${d.items.length?'g':'l'}">${d.label}</span><span class="small">Valid: ${d.until}</span></div>
-    <h3>${d.t}</h3><div class="small">${d.who}</div>
+    return {...d,items,spend,est}}).sort((a,b)=>(b.items.length>0)-(a.items.length>0)||(b.est||0)-(a.est||0))}
+function renderSave(c){if(!$('svIdeas'))return;
+  const sal=+S.salary||0;if(!(+S.goal>0))S.goal=r500(sal||100000);if(S.saved==null)S.saved=0;
+  const goal=+S.goal,have=Math.min(+S.saved||0,goal),left=Math.max(0,goal-have),base=+S.sav||0,cyc=Math.max(1,Math.round((parse(S.pay)-parse(S.lastPay))/DAY))||30,perMonth=base*30/cyc;
+  if(document.activeElement!==$('svGoal'))$('svGoal').value=num(goal);if(document.activeElement!==$('svHave'))$('svHave').value=num(have);
+  const pre=[['1 month of salary',sal],['3 months of salary',sal*3],['School fees for a year',(S.bills.filter(b=>/school|fee|tuition/i.test(b.n)).reduce((s,b)=>s+b.a*(12/(FMONTHS[b.f]||1)),0))]].filter(p=>p[1]>0);
+  $('svPre').innerHTML=pre.map(([l,v])=>`<button type="button" data-goal="${r500(v)}" aria-pressed="${r500(v)===goal}">${l}</button>`).join('');
+  $('svPre').querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.goal;save();renderSave(calc())});
+  // ideas: each is extra PKR per month, worked out by rule from the plan
+  const wdm=(+S.wd||6)*52/12,ideas=[];
+  if(c.gap<0)ideas.push(['spare','Move this cycle\'s spare money',`You are on course to have ${pk(-c.gap)} left at payday. Moving it to your target on payday day keeps it from being spent.`,-c.gap*30/cyc]);
+  const opt=S.plan.filter(p=>p.t!=='essential').sort((a,b)=>b.a-a.a);
+  opt.slice(0,2).forEach(p=>ideas.push(['o_'+p.n,`Trim ${p.n.toLowerCase()} by a quarter`,`${p.n} is a nice-to-have of ${pk(p.a)} this cycle. Spending a quarter less frees about ${pk(p.a/4)}.`,p.a/4*30/cyc]));
+  if(+S.com>+S.comAlt)ideas.push(['com','Use the cheaper way to work',`${pk(S.com)} a day against ${pk(S.comAlt)} for the cheaper option, about ${Math.round(wdm)} work days a month.`,(S.com-S.comAlt)*wdm]);
+  const dl=svDeals(),best={};dl.filter(d=>d.est).forEach(d=>best[d.label]=Math.max(best[d.label]||0,d.est));const dsum=Object.values(best).reduce((a,b)=>a+b,0);
+  if(dsum>0)ideas.push(['deal','Use card offers on planned shopping',`If you hold the matching cards, the offers below could take up to ${pk(dsum)} off what you already plan to buy.`,dsum*30/cyc]);
+  [...svPick].forEach(k=>{if(!ideas.some(i=>i[0]===k))svPick.delete(k)});
+  const extra=ideas.filter(i=>svPick.has(i[0])).reduce((s,i)=>s+i[3],0),pm=perMonth+extra;
+  const mBase=perMonth>0?Math.ceil(left/perMonth):Infinity,mNew=pm>0?Math.ceil(left/pm):Infinity,pct=goal?have/goal:0;
+  $('svSub').textContent=base>0?`You protect ${pk(base)} each pay cycle – about ${pk(perMonth)} a month. Set a target and see when you will reach it.`:'You are not setting anything aside this cycle yet. Add a saving in My inputs or the Plan tab to start.';
+  const ring=(p)=>`<svg viewBox="0 0 120 120" class="tring" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#ffffff1c" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#8fd6a8" stroke-width="12" stroke-linecap="round" stroke-dasharray="${Math.max(0.001,p)*314} 314" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" fill="#f6efe1" font-size="22" font-weight="700">${Math.round(p*100)}%</text></svg>`;
+  $('svTrack').innerHTML=`<div class="trk">${ring(pct)}<div><div class="small" style="color:var(--hi);opacity:.8">${left<=0?'Target reached':'Still to go'}</div><b class="tbig">${left<=0?'Done 🎉':pk(left)}</b>
+    <div class="small" style="color:var(--hi);opacity:.85;margin-top:6px">${left<=0?'Set a new target to keep going.':mNew===Infinity?'Add a saving to get a date.':`At this pace: <b style="color:#e8c987">${mDate(mNew)}</b> (${mNew} month${mNew>1?'s':''})${extra>0&&mBase!==Infinity&&mBase>mNew?`<br>${mBase-mNew} month${mBase-mNew>1?'s':''} sooner than without your ideas`:''}`}</div></div></div>`;
+  $('svIdeas').innerHTML=ideas.length?ideas.map(([k,t,d,v])=>`<button type="button" class="idea" data-idea="${esc(k)}" aria-pressed="${svPick.has(k)}"><span class="itop"><b>${esc(t)}</b><span class="ichk">✓</span></span><span class="small">${esc(d)}</span><span class="iamt">+${pk(v)} a month</span></button>`).join(''):'<p class="small">Your plan has no nice-to-haves or cheaper travel option yet. Add them in My inputs to see ideas here.</p>';
+  $('svIdeas').querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const k=b.dataset.idea;svPick.has(k)?svPick.delete(k):svPick.add(k);renderSave(calc())});
+  $('svDeals').innerHTML=dl.map(d=>`<div class="deal ${d.items.length?'':'dim'}"><div class="d-top"><span class="badge ${d.items.length?'g':'l'}">${esc(d.label)}</span><span class="small">Valid: ${esc(d.until)}</span></div>
+    <h3>${esc(d.t)}</h3><div class="small">${esc(d.who)}</div>
     ${d.est?`<div class="d-save">Could save up to <b>${pk(d.est)}</b><span class="small"> on your ${pk(d.spend)} ${esc(d.items.map(i=>i.n.toLowerCase()).join(' + '))} plan</span></div>`:d.items.length?`<div class="d-save small">Matches your ${esc(d.items.map(i=>i.n.toLowerCase()).join(' + '))} plan</div>`:'<div class="d-save small">Not in your current plan</div>'}
-    <details class="more"><summary>How it works</summary><p class="small">${esc(d.detail)}</p></details><a class="small" href="${esc(d.url)}" target="_blank" rel="noopener">See the offer ↗</a></div>`).join('');
-  const tot=matched.filter(d=>d.est).reduce((m,d)=>{m[d.label]=Math.max(m[d.label]||0,d.est);return m},{});
-  const sumDeals=Object.values(tot).reduce((a,b)=>a+b,0);
-  $('svHead').textContent=sumDeals>0?`Up to ${pk(sumDeals)} back on your plan – if you hold the matching cards`:'Make your saving work harder';
-  svLocal(c,rows,matched)}
-function svLocal(c,rows,matched){if(svAIdone)return;const acc=rows.filter(x=>x.o.access==='Any time'&&x.profit!=null).sort((a,b)=>b.r-a.r)[0],term=rows.find(x=>x.o.byTerm);
-  const g=matched.filter(d=>d.est).sort((a,b)=>b.est-a.est)[0],L=[];
-  if(acc)L.push(`Money you may need soon: ${acc.o.n} pays ${acc.o.rateTxt} and you can take it out any time – about ${pk(svAmt*acc.r/100/12)} a month on ${pk(svAmt)}.`);
-  if(term&&term.o.byTerm[12])L.push(`Money you won't touch for a year: a 1-year Short-Term Savings Certificate pays ${term.o.byTerm[12]}% – about ${pk(svAmt*term.o.byTerm[12]/100)} over 12 months, but it is locked in.`);
-  if(g)L.push(`Biggest cost cut in your plan: ${g.t} (${g.who}) could save up to ${pk(g.est)} on your ${g.label.toLowerCase()}.`);
-  L.push('Gold and shares can rise or fall; with inflation at '+SV_INFL+'%, keep money you need before payday in an account you can reach any time.');
-  $('svAI').innerHTML=`<p class="small" style="color:var(--hi);opacity:.7;margin:0 0 6px">Quick read (rule-based) – tap the button for AI suggestions.</p>`+L.map(t=>`<div class="ai a-tip">${esc(t)}</div>`).join('')}
-let svAIdone=false,svBusy=false;
-function svPrompt(c){const plan=S.plan.map(p=>`${p.n} (${p.t}): PKR ${Math.round(p.a)}`).join('; ');
-  const opts=SV_OPTS.map(o=>`${o.n}: ${o.rateTxt}; access ${o.access}; risk ${o.risk}`).join('\n');
-  const deals=SV_DEALS.map(d=>`${d.label} – ${d.t} (${d.who}; valid ${d.until}): ${d.detail}`).join('\n');
-  return `You are a careful personal-budgeting assistant for a salaried employee in Pakistan. Use ONLY the data below. Do not recommend a specific fund, stock or company to buy; compare types of option by goal, access and risk. Never promise returns. Give exactly 5 short suggestions as lines starting with "- ": 2 on where to keep the saving (split by money needed soon vs later), 2 on cutting costs using the deals that match their plan (with PKR estimates), 1 on a habit. Each line under 40 words, include PKR figures, plain English.
-
-User's cycle: money now PKR ${Math.round(S.bal)}; payday in ${c.D} days; saving protected PKR ${Math.round(S.sav)}; spare after all plans PKR ${Math.round(Math.max(0,-c.gap))}; short PKR ${Math.round(Math.max(0,c.gap))}; salary late: ${S.late||'Sometimes'}.
-Plan items: ${plan}.
-Amount to compare: PKR ${Math.round(svAmt)} for ${svMonths} month(s).
-Context: SBP policy rate ${SVD.policyRate}% (${SVD.policyNote}); CPI inflation ${SV_INFL}% (${SVD.inflationLabel}).
-Savings options (${SV_ASOF}):
-${opts}
-Deals:
-${deals}`}
-async function svAsk(){if(svBusy)return;const btn=$('svAsk'),out=$('svAI');let sample=null;
-  try{sample=await Promise.race([claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){sample=null}
-  if(!sample){$('aiNote').textContent='AI is not available in this view – showing the rule-based read';btn.hidden=true;return}
-  svBusy=true;btn.disabled=true;btn.textContent='Thinking…';out.innerHTML='<div class="ai typing"><i></i><i></i><i></i></div>';
-  try{const r=await sample(svPrompt(calc()),{modelTier:'quick',onText:({text})=>{const lines=text.split('\n').map(s=>s.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);out.innerHTML='';lines.forEach(l=>{const d=document.createElement('div');d.className='ai a-ok';d.textContent=l;out.appendChild(d)})}});
-    const lines=(r.text||'').split('\n').map(s=>s.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);out.innerHTML='';lines.forEach(l=>{const d=document.createElement('div');d.className='ai a-ok';d.textContent=l;out.appendChild(d)});
-    const p=document.createElement('p');p.className='small';p.style.cssText='color:var(--hi);opacity:.65;margin:6px 0 0';p.textContent='AI-generated from your plan and the dated figures on this page. Information, not financial advice.';out.appendChild(p);svAIdone=true;btn.textContent='Ask again'}
-  catch(e){out.innerHTML='';const d=document.createElement('div');d.className='ai a-warn';d.textContent=e&&e.code==='rate_limited'?'Too many requests – try again in a minute.':e&&e.code==='not_granted'?'AI access was not allowed. The rule-based read is shown instead.':'Could not get AI suggestions right now.';out.appendChild(d);svAIdone=false;btn.textContent='Try again'}
-  finally{svBusy=false;btn.disabled=false}}
-$('svAsk').onclick=svAsk;
-$('svAmt').onchange=e=>{const v=+e.target.value.replace(/[^\d]/g,'');if(v>0)svAmt=v;svAIdone=false;renderSave(calc())};
+    <details class="more"><summary>How it works</summary><p class="small">${esc(d.detail)}</p></details><a class="small" href="${esc(d.url)}" target="_blank" rel="noopener">See the offer ↗</a></div>`).join('')||'<p class="small">No current offers listed.</p>';
+  $('svAsOf').textContent=SV_ASOF;
+  $('svHead').textContent=left<=0?'You reached your savings target':`Reach ${pk(goal)} by ${mNew===Infinity?'…':mDate(mNew)}`}
+$('svGoal').onfocus=e=>e.target.select();$('svHave').onfocus=e=>e.target.select();
+$('svGoal').onchange=e=>{const v=+e.target.value.replace(/[^\d]/g,'');if(v>0)S.goal=v;save();renderSave(calc())};
+$('svHave').onchange=e=>{S.saved=Math.max(0,+e.target.value.replace(/[^\d]/g,'')||0);save();renderSave(calc())};
 
 /* ============ ROUTER ============ */
 (S.bills||[]).forEach(b=>{if(!b.f)b.f=/school|fee|tuition/i.test(b.n)?'quarterly':'monthly'});
-const VIEWS=['plan','advisor','save','setup','help'];
+const VIEWS=['plan','spend','advisor','save','setup','help'];
 if(S.done&&(!S.base||S.base.bal==null)){S.base=snap();save()}
 function route(){document.querySelector('.promo').hidden=!S.done;let v=(location.hash||'#plan').slice(1);if(v==='analytics')v='advisor';if(!VIEWS.includes(v))v='plan';if(!S.done&&v!=='help'&&v!=='setup'){history.replaceState(null,'','#setup');v='setup'}
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);$('app').hidden=false;

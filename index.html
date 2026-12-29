@@ -357,6 +357,18 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
 .ruleb{display:inline-block;font-size:12px;border:1px solid #e8c98777;color:#e8c987;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;letter-spacing:.02em}
 .paysum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.paysum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.paysum b{display:block;font-size:20px}.paysum .cash{border-color:var(--gold);background:var(--gold2)}
 @media(max-width:600px){#openAdd{display:none}}
+#chatBtn{position:fixed;right:18px;bottom:18px;z-index:60;border-radius:999px;padding:12px 18px;background:#17130d;color:#e8c987;border:1px solid #e8c98766;font-weight:700;box-shadow:0 10px 24px #0004;min-height:48px}
+#chatBox{position:fixed;right:18px;bottom:78px;z-index:61;width:min(380px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 50px #0005;overflow:hidden}
+#chatBox[hidden]{display:none}
+.chead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#17130d;color:#f6efe1}.chead b{display:block;color:#e8c987}.chead span{font-size:12px;opacity:.8}.chead button{background:none;border:0;color:#f6efe1;font-size:18px;min-height:auto;padding:4px 8px;cursor:pointer}
+#chatLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.cmsg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4}.cmsg.bot{background:var(--bg);border:1px solid var(--line);align-self:flex-start}.cmsg.me{background:var(--gold);color:#fff;align-self:flex-end}
+#chatSug{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:thin}#chatSug button{flex:0 0 auto;font-size:12.5px;border-radius:999px;padding:6px 12px;min-height:32px;border:1px solid var(--gold);background:var(--gold2);color:var(--ink);cursor:pointer;white-space:nowrap}
+#chatF{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}#chatF input{flex:1;min-width:0}#chatF button{min-height:42px}
+@media(max-width:560px){#chatBtn{bottom:12px;right:12px}#chatBox{right:12px;bottom:70px}}
+.lnote{background:var(--gold2);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:10px;text-align:left}
+.gdate{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}.gdate input{width:auto}
+.gsec{font-weight:700;margin:22px 0 6px;font-size:16px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -471,8 +483,8 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="wrap">
-    <h2>Cut costs on what you already plan to buy</h2>
-    <p class="small">Card and wallet offers matched to your spending plan. Each shows its validity date; check the link before you go.</p>
+    <h2>Ways to cut costs on what you already buy</h2>
+    <p class="small">General tips matched to your spending plan. No shops, banks or brands are named, and nothing here is sponsored.</p>
     <div class="deals" id="svDeals"></div>
     <p class="small" id="svAsOf" style="margin-top:14px"></p>
     <p class="small"><a href="#help" style="color:var(--mut)">Why each feature exists →</a> · This is information, not financial advice.</p>
@@ -485,7 +497,6 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
   <div class="paysum" id="paysum"></div>
   <div class="chips" id="filt"></div>
   <table class="stack" style="margin-top:12px"><thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Paid by</th><th class="n">PKR</th><th></th></tr></thead><tbody id="recT"></tbody></table>
-  <details style="margin-top:26px"><summary>Category keyword rules</summary><textarea id="rules" aria-label="Keyword rules"></textarea><p class="small">One line per category: <code>Category = word, word</code>.</p></details>
 </div></div></section>
 
 <!-- ============ PLUS ============ -->
@@ -521,110 +532,62 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--bg);colo
     <p class="small" id="dPreview"></p>
   </form>
 </aside>
+<button type="button" id="chatBtn" aria-expanded="false" aria-controls="chatBox"><span aria-hidden="true">💬</span> Help</button>
+<div id="chatBox" hidden role="dialog" aria-label="Helpline">
+  <div class="chead"><div><b>Helpline</b><span>Answers from a fixed FAQ · no AI</span></div><button type="button" id="chatX" aria-label="Close helpline">✕</button></div>
+  <div id="chatLog" aria-live="polite"></div>
+  <div id="chatSug"></div>
+  <form id="chatF"><input id="chatIn" placeholder="Type your question…" aria-label="Your question" autocomplete="off"><button class="gold" type="submit">Ask</button></form>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="dLate"><form method="dialog" style="padding:6px"><h3>Salary late?</h3><p class="small">Move your payday and the same money stretches over more days.</p><label for="lateD">Expected salary date</label><input id="lateD" type="date"><div class="row" style="margin-top:12px"><button value="cancel">Cancel</button><button class="pri" value="ok">Move payday</button></div></form></dialog>
 
-<!-- SAVE-MORE DATA: card and wallet offers. Keep this exact JSON shape. -->
+<!-- SAVE-MORE DATA: general money-saving tips (no brand names). -->
 <script type="application/json" id="svdata">
 {
- "asOf": "Offers checked 28 December 2026",
- "checkedISO": "2026-12-28",
+ "asOf": "General tips only – no brands named, nothing sponsored. Savings shown are rough estimates, not promises.",
  "deals": [
   {
    "match": "grocer|food|kitchen|ration",
    "label": "Groceries",
-   "t": "Fresh Basket – 20% off",
-   "who": "Bank AL Habib Platinum debit card",
-   "pct": 0.2,
-   "cap": 1500,
-   "per": 4,
-   "until": "28 Feb 2027",
-   "detail": "20% off, capped at PKR 1,500, up to 4 transactions a month on the Platinum debit card. Listed branches are all in Karachi.",
-   "url": "https://www.bankalhabib.com/discounts-platinum/fresh_basket"
+   "t": "Check your own card or wallet discounts before you shop",
+   "detail": "Many bank cards and mobile wallets give discounts at large grocery stores, usually with a cap per purchase and a monthly limit. Look in your own bank or wallet app to see what applies to you.",
+   "pct": 0.1
   },
   {
    "match": "grocer|food|kitchen|ration",
    "label": "Groceries",
-   "t": "Grocery cashback – up to 10%",
-   "who": "AL Habib PayPak debit card",
-   "pct": null,
-   "cap": null,
-   "per": null,
-   "until": "31 Dec 2026",
-   "detail": "December 2026 campaign at grocery stores and supermarkets (POS only): spend PKR 20,000–34,999 for 5% cashback (cap PKR 1,000) or PKR 35,000+ for 10% (cap PKR 3,500). One cashback per card, credited after the campaign ends.",
-   "url": "https://www.bankalhabib.com/posts/earn-upto-pkr3500-cashback-on-groceries"
+   "t": "Buy staples in bulk once, right after payday",
+   "detail": "Flour, rice, oil and pulses usually cost less per kilo in larger packs, and buying them early keeps them safe from a shortfall later in the month.",
+   "pct": 0.05
   },
   {
-   "match": "eat|restaurant|dining|outing",
+   "match": "eat|restaurant|dining|outing|delivery",
    "label": "Eating out",
-   "t": "Monal – 20% off",
-   "who": "Bank AL Habib Platinum debit card",
-   "pct": 0.2,
-   "cap": 2000,
-   "per": null,
-   "until": "28 Feb 2027",
-   "detail": "20% off at Monal, capped at PKR 2,000, with the Platinum debit card. Listed outlets are in Islamabad, Rawalpindi, Peshawar and Lahore; the page does not state a monthly transaction limit.",
-   "url": "https://www.bankalhabib.com/discounts-platinum/monal_resturant"
+   "t": "Plan meals out around weekday and card offers",
+   "detail": "Restaurants and delivery apps often run weekday deals and card discounts. Planning meals out for those days lowers the bill without giving them up.",
+   "pct": 0.15
   },
   {
-   "match": "eat|restaurant|dining|outing|delivery|food",
-   "label": "Food delivery",
-   "t": "foodpanda – up to 30% off, or PKR 200 off",
-   "who": "HBL Platinum credit and World debit; MCB Visa Platinum credit and debit; Allied Visa Infinite and Premium debit; Meezan Platinum and World Mastercard debit; Faysal Gold Mastercard debit; other listed cards",
-   "pct": null,
-   "cap": null,
-   "per": null,
-   "until": "31 Dec 2026 (HBL, Meezan, Faysal); MCB to 31 Mar 2027; Allied to 31 Dec 2027",
-   "detail": "25% off with listed HBL cards, 30% off on Saturdays and Sundays with listed MCB cards (MCB shown as valid to 31 Mar 2027), or 30% off with listed Allied Bank cards (Allied shown as valid to 31 Dec 2027); or a flat PKR 200 off with listed Meezan and Faysal cards (Faysal: one order a month), according to the card-offer site Disco.pk. Caps on the percentage offers are not stated there; an undated listing on Swype.pk shows about PKR 300 (HBL, certain days only) and PKR 400 (MCB) per order, so check the foodpanda app first.",
-   "url": "https://www.disco.pk/merchant/foodpanda"
+   "match": "shop|cloth",
+   "label": "Shopping",
+   "t": "Wait for sale seasons for non-urgent buys",
+   "detail": "Clothing and household brands hold regular end-of-season sales. Moving non-urgent purchases to those weeks cuts the cost.",
+   "pct": 0.2
   },
   {
-   "match": "eat|restaurant|dining|outing",
-   "label": "Eating out",
-   "t": "Monal & Asian Wok – up to 50% off",
-   "who": "Bank of Khyber Mastercard debit cards",
-   "pct": 0.5,
-   "cap": 3000,
-   "per": 4,
-   "until": "31 Dec 2026",
-   "detail": "Platinum: 50% off, cap PKR 3,000 at Monal (Mon–Tue) and PKR 5,000 at Asian Wok (Wed–Thu); Gold: 20%, cap PKR 1,000. Up to 4 transactions a month, one per campaign day.",
-   "url": "https://www.bok.com.pk/mastercard-debitcard-discounts"
+   "match": "bill",
+   "label": "Bills",
+   "t": "Pay on time and check your packages",
+   "detail": "Late-payment surcharges add to utility bills, and many people pay for a bigger mobile or internet package than they use. Paying by the due date and choosing a smaller package both lower the bill.",
+   "pct": null
   },
   {
-   "match": "eat|restaurant|dining|outing|coffee|cafe",
-   "label": "Eating out",
-   "t": "Coffee Bean & Tea Leaf – 50% off",
-   "who": "Bank AL Habib Visa Signature / Platinum debit, Mastercard Platinum credit",
-   "pct": 0.5,
-   "cap": 3000,
-   "per": 4,
-   "until": "31 Dec 2026",
-   "detail": "December 2026 campaign: 50% off, capped at PKR 3,000, at Coffee Bean & Tea Leaf. Up to 4 discounted transactions in the campaign, one per card per day, POS only; GST not covered.",
-   "url": "https://www.bankalhabib.com/posts/bean-there-brew-that"
-  },
-  {
-   "match": "eat|restaurant|dining|outing",
-   "label": "Eating out",
-   "t": "Nando's – 25% off",
-   "who": "Bank AL Habib Platinum debit card",
-   "pct": 0.25,
-   "cap": 2500,
-   "per": null,
-   "until": "31 Dec 2026",
-   "detail": "25% off from Monday to Thursday, capped at PKR 2,500 per card per transaction per day.",
-   "url": "https://www.bankalhabib.com/discounts-platinum/nandos"
-  },
-  {
-   "match": "eat|restaurant|dining|outing|bakery|cafe",
-   "label": "Eating out",
-   "t": "The December Finale – 50% off",
-   "who": "Selected Bank AL Habib debit and credit cards",
-   "pct": 0.5,
-   "cap": null,
-   "per": 4,
-   "until": "21 Dec 2026 – 3 Jan 2027",
-   "detail": "Flat 50% off at selected restaurants and bakers, including Kababjees, Monal, Hobnob Bakery (cap PKR 2,000), Eggspectation, Crying Tiger and Xanders. Up to 4 discounted transactions per merchant, one per card per day, POS only; GST not covered. Check the page for each merchant's cards and cities.",
-   "url": "https://www.bankalhabib.com/posts/the-december-finale"
+   "match": "travel|commute",
+   "label": "Travel to work",
+   "t": "Share rides or use the cheaper way on some days",
+   "detail": "Sharing a ride with colleagues, or using the cheaper way to work a few days a week, lowers travel costs.",
+   "pct": null
   }
  ]
 }
@@ -681,7 +644,7 @@ function lastWorking(y,m){let d=new Date(y,m+1,0);while(d.getDay()===0)d=addD(d,
 function paydayFor(rule){const t=today();if(rule==='last'){let d=lastWorking(t.getFullYear(),t.getMonth());if(d<=t)d=lastWorking(t.getFullYear(),t.getMonth()+1);return d}return nextOn(+rule)}
 function prevPay(rule,pd){if(rule==='last')return lastWorking(pd.getFullYear(),pd.getMonth()-1);return new Date(pd.getFullYear(),pd.getMonth()-1,pd.getDate())}
 let Q={tpl:'family',sal:150000,rule:'1',pay:''};
-function applyTemplate(){const T=TPL[Q.tpl],sal=+Q.sal||0,pd=Q.rule==='custom'&&Q.pay?parse(Q.pay):paydayFor(Q.rule),lp=prevPay(Q.rule,pd),t=today();
+function applyTemplate(){const T=TPL[Q.tpl],sal=+Q.sal||0,pd=Q.pay?parse(Q.pay):paydayFor(Q.rule),lp=prevPay(Q.pay?'custom':Q.rule,pd),t=today();
   const cyc=Math.max(1,Math.round((pd-lp)/DAY)),left=Math.max(1,Math.round((pd-t)/DAY)),share=left/cyc;
   const occ=day=>{let d=new Date(lp.getFullYear(),lp.getMonth(),day);if(d<=lp)d=new Date(lp.getFullYear(),lp.getMonth()+1,day);return d};
   const paidAlready=T.bills.filter(([n,p,day])=>occ(day)<=t).reduce((s,[n,p])=>s+r500(sal*p),0);
@@ -800,12 +763,13 @@ const TRAVEL=[['ride','🚕','Ride-hailing','Careem, inDrive, Uber',600,300],['b
 const EXTRA=['Car loan','Committee','Domestic help','Water','Insurance'];
 let gMax=0,gs=0,gEdit=false,gKey='',gFace='',gBack=false;
 const qKey=()=>[Q.tpl,Q.sal,Q.rule,Q.pay].join('|');
+function gPd(){const base=Q.rule==='custom'?(Q.base?parse(Q.base):(Q.pay?parse(Q.pay):addD(today(),30))):paydayFor(Q.rule);return addD(base,+Q.late||0)}
 const gstp=(id,v,label)=>`<div class="stp"><button type="button" data-st="${id}" data-dir="-1" aria-label="Less ${label}">−</button><input type="text" inputmode="numeric" id="${id}" value="${num(+v||0)}" aria-label="${label}"><button type="button" data-st="${id}" data-dir="1" aria-label="More ${label}">+</button></div>`;
-function gSeed(force){if(force||!gKey||(!gEdit&&gKey!==qKey())){applyTemplate();S.bills.forEach(b=>b.on=true);gKey=qKey()}}
+function gSeed(force){if(force||!gKey||(!gEdit&&gKey!==qKey())){applyTemplate();S.bills.forEach(b=>b.on=true);S.nextPct=Q.pct??1;gKey=qKey()}}
 function gOpen(edit){gEdit=!!edit;gBack=false;
-  if(gEdit){Q={tpl:S.tpl||'family',sal:+S.salary||150000,rule:'custom',pay:S.pay};gKey=qKey();gs=3;gMax=GS.length-2}
+  if(gEdit){Q={tpl:S.tpl||'family',sal:+S.salary||150000,rule:'custom',pay:S.pay,base:S.pay,late:0,pct:+S.nextPct||1};gKey=qKey();gs=3;gMax=GS.length-2}
   else{S=blank();const best=['1','25','last'].sort((x,y)=>paydayFor(y)-paydayFor(x))[0];Q={tpl:'family',sal:150000,rule:best,pay:''};gKey='';gs=0;gMax=0}
-  $('welcome').hidden=true;$('wizard').hidden=true;$('loading').hidden=true;$('game').hidden=false;gDraw()}
+  $('welcome').hidden=true;$('wizard').hidden=true;$('loading').hidden=true;$('game').hidden=false;if(window._gJump!=null){gs=window._gJump;window._gJump=null}gDraw()}
 function gGo(n){gBack=n<gs;if(n>=3)gSeed(false);gs=Math.max(0,Math.min(GS.length-1,n));gMax=Math.max(gMax,gs);gDraw();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
 function gNums(){const pd=parse(S.pay),D=Math.max(1,Math.round((pd-today())/DAY)),bal=+S.bal||0;
   const bills=S.bills.filter(b=>b.on!==false&&parse(b.d)<=pd).reduce((s,b)=>s+(+b.a||0),0);
@@ -828,11 +792,19 @@ function gDraw(){const k=GS[gs][0],G=$('gBody');let h='',next='Next →',canSkip
     <p class="gcap" id="gBand">${bandOf(+Q.sal)}</p>
     <input type="range" id="gSalR" min="30000" max="500000" step="5000" value="${+Q.sal}" aria-label="Salary slider">
     <div class="grow">${BANDS.map(([l,v])=>`<button type="button" class="gchip" data-band="${v}" aria-pressed="${+Q.sal===v}">${l}</button>`).join('')}</div>`}
-  if(k==='pday'){const pd=Q.rule==='custom'&&Q.pay?parse(Q.pay):paydayFor(Q.rule),t=today(),start=addD(t,-((t.getDay()+6)%7));
-    h=`<h2 class="gq">When does salary arrive?</h2><p class="gsub">Tap a rule, or tap the date on the calendar.</p>
-    <div class="gtiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['1','1️⃣','1st','of the month'],['25','📆','25th','of the month'],['last','🗓️','Last','working day']].map(([v,e,b,s])=>`<button type="button" class="gtile" data-rule="${v}" aria-pressed="${Q.rule===v}"><span class="em">${e}</span><b>${b}</b><span>${s}</span></button>`).join('')}</div>
-    <div class="gcal" role="group" aria-label="Pick payday">${['M','T','W','T','F','S','S'].map(d=>`<span class="h">${d}</span>`).join('')}${Array.from({length:42},(_,i)=>{const d=addD(start,i),past=d<=t;return `<button type="button" data-day="${iso(d)}" class="${+d===+pd?'pd':+d===+t?'td':d>t&&d<pd?'btw':''}" ${past?'disabled':''} aria-label="${fmt(d)}">${d.getDate()===1?fmt(d):d.getDate()}</button>`}).join('')}</div>
-    <p class="gcap" style="margin-top:12px">Next payday <b>${fmt(pd)}</b> · <b>${Math.round((pd-t)/DAY)}</b> days to stretch your money</p>`}
+  if(k==='pday'){const t=today(),pd=gPd(),start=addD(t,-((t.getDay()+6)%7)),Dd=Math.round((pd-t)/DAY),late=+Q.late||0,pct=Q.pct??1,sal=+Q.sal||+S.salary||0;
+    h=`<h2 class="gq">When will your next salary arrive?</h2><p class="gsub">Pick the usual day, then say if it is late or if only part of it will come. Long waits of 40, 45 or 60 days are fine.</p>
+    <div class="gtiles" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${[['1','1️⃣','1st','of the month'],['25','📆','25th','of the month'],['last','🗓️','Last','working day'],['custom','📍','Another date','pick below']].map(([v,e,b,sx])=>`<button type="button" class="gtile" data-rule="${v}" aria-pressed="${Q.rule===v}"><span class="em">${e}</span><b>${b}</b><span>${sx}</span></button>`).join('')}</div>
+    <div class="gsec">Salary late? Move it</div>
+    <div class="grow" style="justify-content:flex-start">${[0,5,10,15,30].map(n=>`<button type="button" class="gchip" data-late="${n}" aria-pressed="${late===n}">${n?'+'+n+' days':'On time'}</button>`).join('')}</div>
+    <div class="gcal" role="group" aria-label="Pick payday">${['M','T','W','T','F','S','S'].map(d=>`<span class="h">${d}</span>`).join('')}${Array.from({length:70},(_,i)=>{const d=addD(start,i),past=d<=t;return `<button type="button" data-day="${iso(d)}" class="${+d===+pd?'pd':+d===+t?'td':d>t&&d<pd?'btw':''}" ${past?'disabled':''} aria-label="${fmt(d)}">${d.getDate()===1?fmt(d):d.getDate()}</button>`}).join('')}</div>
+    <div class="gdate"><label for="gPayD" style="margin:0">Or any date</label><input type="date" id="gPayD" min="${iso(addD(t,1))}" value="${iso(pd)}"></div>
+    <p class="gcap" style="margin-top:12px">Next salary <b>${fmt(pd)}</b>${late?` (${late} days late)`:''} · <b>${Dd}</b> days to stretch your money</p>
+    ${Dd>35?`<div class="lnote">That is a long wait of ${Dd} days. The app spreads your money over all of them and counts monthly bills that fall due again before then.</div>`:''}
+    <div class="gsec">How much will arrive this time?</div>
+    <div class="grow" style="justify-content:flex-start">${[[1,'Full'],[.75,'75%'],[.5,'Half'],[.25,'A quarter']].map(([v,l])=>`<button type="button" class="gchip" data-pct="${v}" aria-pressed="${Math.abs(pct-v)<.001}">${l}</button>`).join('')}</div>
+    <div class="gmini"><span>Expected amount (PKR)</span>${gstp('gNext',Math.round(sal*pct),'expected salary amount')}</div>
+    ${pct<1?`<p class="gnote" style="text-align:left">Only part of your salary is expected. If it will not cover next cycle’s bills, the Advisor will tell you how much to keep aside now.</p>`:''}`}
   if(k==='bal'){const est=gEdit?null:r500(+S.bal||0);h=`<h2 class="gq">How much is in your account right now?</h2><p class="gsub">A rough number is fine – peek at your bank app.</p>
     <input class="gbig" id="gBal" type="text" inputmode="numeric" value="${pk(+S.bal||0)}" aria-label="Money you have now">
     <input type="range" id="gBalR" min="0" max="${Math.max(50000,Math.ceil((+S.salary||0)*1.5/5000)*5000,+S.bal||0)}" step="500" value="${+S.bal||0}" aria-label="Balance slider">
@@ -878,9 +850,14 @@ function gWire(k){const G=$('gBody');
     if(gEdit&&ch){const keep={sal:Q.sal,pay:S.pay,bal:S.bal};Q.rule='custom';Q.pay=keep.pay;gSeed(true);S.bal=keep.bal}setTimeout(()=>gGo(1),RM?0:380)});
   if(k==='sal'){const set=v=>{Q.sal=v;$('gSal').value=pk(v);$('gSalR').value=v;$('gBand').textContent=bandOf(v);G.querySelectorAll('[data-band]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.band===v));if(gEdit)S.salary=v};
     $('gSalR').oninput=e=>set(+e.target.value);money('gSal',set);G.querySelectorAll('[data-band]').forEach(b=>b.onclick=()=>set(+b.dataset.band))}
-  if(k==='pday'){const setPay=d=>{if(gEdit){const old=S.pay;S.pay=iso(d);S.lastPay=iso(prevPay('custom',d));S.bills.forEach(b=>{if(parse(b.d)<=today())b.d=iso(nextOn(parse(b.d).getDate()))})}setTimeout(()=>gGo(3),RM?0:420)};
-    G.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{Q.rule=b.dataset.rule;Q.pay='';gDraw();setPay(paydayFor(Q.rule))});
-    G.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{Q.rule='custom';Q.pay=b.dataset.day;gDraw();setPay(parse(Q.pay))})}
+  if(k==='pday'){const apply=()=>{const d=gPd();Q.pay=iso(d);if(gEdit){S.pay=iso(d);S.bills.forEach(b=>{if(parse(b.d)<=today())b.d=iso(nextOn(parse(b.d).getDate()))})}};
+    G.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{Q.rule=b.dataset.rule;Q.base=Q.rule==='custom'?iso(gPd()):'';Q.late=0;apply();gDraw();if(Q.rule==='custom')$('gPayD').focus()});
+    G.querySelectorAll('[data-late]').forEach(b=>b.onclick=()=>{Q.late=+b.dataset.late;apply();gDraw()});
+    G.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{Q.rule='custom';Q.base=b.dataset.day;Q.late=0;apply();gDraw()});
+    $('gPayD').onchange=e=>{if(e.target.value&&parse(e.target.value)>today()){Q.rule='custom';Q.base=e.target.value;Q.late=0;apply();gDraw()}};
+    const sal=+Q.sal||+S.salary||1,setP=v=>{Q.pct=Math.max(0,Math.min(1,v));if(gEdit)S.nextPct=Q.pct};
+    G.querySelectorAll('[data-pct]').forEach(b=>b.onclick=()=>{setP(+b.dataset.pct);gDraw()});
+    money('gNext',v=>{setP(v/sal);G.querySelectorAll('[data-pct]').forEach(x=>x.setAttribute('aria-pressed',Math.abs(Q.pct-x.dataset.pct)<.001))})}
   if(k==='bal'){const set=v=>{S.bal=v;$('gBal').value=pk(v);const r=$('gBalR');if(v>+r.max)r.max=v;r.value=v;gMeter()};
     $('gBalR').oninput=e=>set(+e.target.value);money('gBal',set);G.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>set(Math.max(0,(+S.bal||0)+ +b.dataset.bd)))}
   if(k==='bills'){S.bills.forEach((b,i)=>money('gbv'+i,v=>{b.a=v;if(v>0&&b.on===false){b.on=true;$('gb'+i).classList.remove('off')}}));
@@ -915,7 +892,8 @@ function catOf(note){const t=(note||'').toLowerCase();for(const line of S.rules.
 const spentIn=c=>S.records.filter(r=>r.c===c).reduce((s,r)=>s+r.a,0);
 function calc(over){
   const v=over||snap(),t=today(),pd=parse(S.pay),D=Math.max(1,Math.round((pd-t)/DAY));
-  const bills=S.bills.filter(b=>!b.p&&parse(b.d)<=pd).sort((a,b)=>parse(a.d)-parse(b.d)),billSum=bills.reduce((s,b)=>s+b.a,0);
+  const occ=b=>{const out=[],st=FMONTHS[b.f||'monthly']||0;let d=parse(b.d);for(let g=0;g<24&&d<=pd;g++){out.push(g?{...b,d:iso(d),p:false,rep:true}:b);if(!st)break;d=new Date(d.getFullYear(),d.getMonth()+st,d.getDate())}return out};
+  const bills=S.bills.flatMap(b=>b.p?occ(b).slice(1):occ(b)).sort((a,b)=>parse(a.d)-parse(b.d)),billSum=bills.reduce((s,b)=>s+b.a,0);
   const wdays=workdays(t,pd,S.wd),cd=Math.min(v.cdays,wdays),comm=S.com*(wdays-cd)+S.comAlt*cd,commMin=S.comAlt*wdays;
   const committed=billSum+v.sav+comm,free=S.bal-committed;
   const items=S.plan.map((p,i)=>({...p,i,left:Math.max(0,(v.plan[i]??p.a)-spentIn(p.n))}));
@@ -1010,11 +988,16 @@ $('car').addEventListener('scroll',()=>{const car=$('car'),w=car.children[0]?.of
 function honestGap(c,rem){let pot=S.bal-S.savMin-c.commMin-c.ess,first=null;
   const rows=c.bills.map(b=>{const cov=Math.max(0,Math.min(b.a,pot));pot-=b.a;if(cov<b.a&&!first)first=b;return `<tr><td>${esc(b.n)}</td><td>${fmt(parse(b.d))}</td><td>${cov>=b.a?'<span class="badge ok">Covered</span>':`<span class="badge r">${num(b.a-cov)} short</span>`}</td><td class="n">${num(b.a)}</td></tr>`}).join('');
   return `<div class="card" style="margin-top:16px;border-color:var(--red)"><span class="badge r">The honest gap</span><h3 style="margin-top:10px">${pk(rem)} still missing</h3><p class="small">Even with every lever available used together. Bills in the order they fall due:</p><table class="stack"><thead><tr><th>Bill</th><th>Due</th><th>Status</th><th class="n">PKR</th></tr></thead><tbody>${rows}</tbody></table>${first?`<p>First bill at risk: <b>${esc(first.n)}</b> on ${fmt(parse(first.d))} – <b>${Math.max(0,Math.round((parse(first.d)-c.t)/DAY))} days</b> to act. Ask to move the date, split the payment, or arrange family help before then.</p>`:''}</div>`}
+function nextCheck(c){const p=+S.nextPct||1,amt=(+S.salary||0)*p,L=Math.max(28,Math.round((c.pd-parse(S.lastPay))/DAY)||30),end=addD(c.pd,L);let need=0;
+  S.bills.forEach(b=>{const st=FMONTHS[b.f||'monthly']||0;let d=parse(b.d);for(let g=0;g<40&&d<=end;g++){if(d>c.pd)need+=+b.a||0;if(!st)break;d=new Date(d.getFullYear(),d.getMonth()+st,d.getDate())}});
+  need+=(+S.sav||0)+(+S.com||0)*workdays(c.pd,end,+S.wd||6)+S.plan.filter(x=>x.t==='essential').reduce((s,x)=>s+(+x.a||0),0);
+  const carry=Math.max(0,-c.gap);return {p,amt,need,carry,short:Math.round(need-amt-carry),L}}
 function renderAdvice(c){const sal=Math.max(1,S.salary),A=[];
   const big=S.bills.slice().sort((a,b)=>b.a-a.a)[0],soon=c.bills.find(b=>Math.round((parse(b.d)-c.t)/DAY)<=3);
   if(soon)A.push(['g','Act this week',`${soon.n} (${pk(soon.a)}) is due on ${fmt(parse(soon.d))}. Set it aside today so it isn't spent by mistake.`]);
   if(c.sav>0)A.push(['ok','Your saving is protected',`${pk(c.sav)} is set aside before anything else, so the safe-to-spend figure never uses it.`]);
-  if(S.late!=='Never')A.push(['g','Plan for a late salary',`Your salary is ${S.late.toLowerCase()} late. A one-week buffer at your pace is about ${pk(c.pace*7)}. If it is late, tap “Salary late? Move it” and the forecast stretches.`]);
+  if(S.late!=='Never')A.push(['g','Plan for a late salary',`Your salary is ${S.late.toLowerCase()} late. A one-week buffer at your pace is about ${pk(c.pace*7)}. If it is late, open My inputs → Payday and move the date – it can be 40, 45 or even 60 days away – and the forecast stretches.`]);
+  if((+S.nextPct||1)<1){const n=nextCheck(c);A.unshift(n.short>0?['g','Only part of your salary is expected',`About ${Math.round(n.p*100)}% (${pk(n.amt)}) is expected on ${fmt(c.pd)}. Next cycle’s bills, saving, travel and must-haves come to about ${pk(n.need)}${n.carry?`, and you should have ${pk(n.carry)} left at payday`:''}. Keep about ${pk(n.short)} aside from now, or plan cuts for next cycle.`]:['ok','Part salary is covered',`About ${Math.round(n.p*100)}% (${pk(n.amt)}) is expected on ${fmt(c.pd)}. With ${pk(n.carry)} left at payday, it covers next cycle’s bills, saving, travel and must-haves of about ${pk(n.need)}.`])}
   const m={'Bank app':`Your bank balance of ${pk(S.bal)} includes ${pk(c.committed)} already spoken for. The daily figure shows only what is truly free.`,'Memory':`You now have one clear number against what is still due – no need to keep it all in your head.`,'Notebook':`No more redoing the page when an amount changes: bills carry over and the allowance recalculates itself.`,'Phone notes':`Old amounts no longer carry forward by mistake: update one bill and everything recalculates.`,'Spreadsheet':`See what you can spend this week without opening and editing the whole sheet.`};
   if(m[S.method])A.push(['l','Compared with your '+S.method.toLowerCase(),m[S.method]]);
   if(+S.upload<=2)A.push(['l','Manual entry is your default','You said uploading feels uncomfortable, so nothing needs a statement. Enter bills once in My inputs and adjust them in the Plan tab.']);
@@ -1031,7 +1014,7 @@ const cats=['All',...new Set(S.records.map(r=>r.c))];if(!cats.includes(filt))fil
   const rec=S.records.map((r,i)=>({...r,i})).filter(r=>filt==='All'||r.c===filt).reverse();
   $('recT').innerHTML=rec.length?rec.map(r=>`<tr><td>${fmt(parse(r.d))}</td><td>${esc(r.n)}</td><td><span class="badge l">${esc(r.c)}</span></td><td>${esc(PAYL[r.m]||r.m||'Cash')}</td><td class="n">${num(r.a)}</td><td><button data-del="${r.i}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6" class="small">Nothing recorded yet this cycle. Tap “+ Add spending”.</td></tr>';
   $('recT').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const r=S.records.splice(+b.dataset.del,1)[0];S.bal+=r.a;save();render();toast('Deleted · '+pk(r.a)+' returned to your balance')});
-  if(document.activeElement!==$('rules'))$('rules').value=S.rules}
+  }
 function renderPlus(){$('plusBtn').textContent=S.plus?'Plus is on (demo) · turn off':'Try Plus free (demo)';$('plusArea').classList.toggle('lock',!S.plus);
   const by={};S.records.forEach(r=>by[r.c]=(by[r.c]||0)+r.a);const mx=Math.max(1,...Object.values(by));
   $('cats').innerHTML=Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin:12px 0"><div class="row" style="justify-content:space-between"><span>${esc(k)}</span><span style="flex:0 0 auto">${pk(v)}</span></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join(''):'<p class="small">Record spending or import a statement to see this.</p>'}
@@ -1052,8 +1035,8 @@ $('fSpend').onsubmit=e=>{e.preventDefault();const a=+$('sAmt').value;if(!(a>0))r
 $('weekCash').onclick=()=>{$('sNote').value='Weekly cash total';pay='Cash';cat=S.plan.some(p=>p.n==='Groceries')?'Groceries':'Other';drawChips();$('sAmt').focus()};$('weekCash2').onclick=()=>{openAdd();$('weekCash').click()};
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
 
-$('rules').onchange=()=>{S.rules=$('rules').value;save()};
-$('late').onclick=()=>{$('lateD').value=S.pay;try{$('dLate').showModal()}catch(e){$('dLate').setAttribute('open','')}};
+
+$('late').onclick=()=>{window._gJump=2;location.hash='#setup'};
 $('dLate').addEventListener('close',()=>{if($('dLate').returnValue==='ok'&&$('lateD').value&&parse($('lateD').value)>today()){S.pay=$('lateD').value;save();render();toast('Payday moved to '+fmt(parse(S.pay)))}});
 $('plusBtn').onclick=()=>{S.plus=!S.plus;save();render();toast(S.plus?'Plus switched on (demo)':'Plus switched off')};
 const SAMPLE_STMT=()=>{const t=today(),d=n=>{const x=addD(t,-n);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()};
@@ -1074,7 +1057,8 @@ const EV=[
  ['Rescue options A and B','Interview Guide V3, Card 1 (cut optional spending / a smaller saving); interim report: 5/15 chose each.'],
  ['Option C – commute first','Interim report: 5/15 preferred to look at savings on the work commute first.'],
  ['The honest gap, bills in due-date order','Interview Guide V3, Card 2; interim report: 15/15 wanted the gap shown with bills in due-date order; the proposal\'s main point of difference.'],
- ['"Salary late? Move it"','Interim report: 10/15 said salary is sometimes late; "Options for the MVP": let users move the payday date (P10).'],
+ ['Flexible salary date and part salary (My inputs → Payday)','Interim report: 10/15 said salary is sometimes late; "Options for the MVP": let users move the payday date (P10). Advisor meeting, 29 Dec 2026: put "Salary late? Move it" in the inputs, allow pay cycles of 40, 45 or 60 days, and let users enter a part salary. Monthly bills that fall due again in a long cycle are counted.'],
+ ['Helpline (chat)','Advisor meeting, 29 Dec 2026: add a helpline with FAQs as suggested questions. Answers come from a fixed FAQ and the user\'s own numbers – rule-based, in line with the proposal\'s "not AI" position.'],
  ['Savings buffer and lowest saving','Proposal (savings target); interim report, "The Proposed Solution" and Card 1 Option B.'],
  ['Bills entered once; no statement upload needed','Interim report: 15/15 would enter fixed bills once; upload comfort was low (9/15 rated 1–2), so the app works from what you type in My inputs.'],
  ['Occasional bills (such as school fees) shown separately','Interim report, "Getting from One Payday to the Next": school fees caused a recent shortage for 3/15. Bills that are not monthly get their own step and a monthly set-aside tip.'],
@@ -1082,7 +1066,7 @@ const EV=[
  ['Analytics screen with interactive waterfall','Interim report, "Analytics Applied" (3) scenario model and "The Proposed Solution": safe to spend, daily allowance, run-out date and shortfall; MVP outcome: rule-based spending scenarios.'],
  ['Improve-your-plan options when there is no shortfall','A (save the extra): proposal savings target. B (late-salary buffer): interim report, 10/15 said salary is sometimes late. C (spend a little more): a design choice added after the interim, not a research finding.'],
  ['Save more – savings target','Proposal: savings target and a protected savings buffer. Round 3 advisor feedback (18 Oct 2026) asked to drop investment content, so this tab tracks progress to a target and shows when it will be reached. It does not compare or suggest investments.'],
- ['Save more – ideas and card offers','Each idea is worked out by fixed rules from the user\'s own plan: spare money at payday, trimming nice-to-haves (interim report, Card 1 Option A), the cheaper commute (5/15 looked at the commute first) and card offers on planned shopping. Offers are dated and link to their source.'],
+ ['Save more – ideas and cost-cutting tips','Each idea is worked out by fixed rules from the user\'s own plan. Advisor meeting, 29 Dec 2026: no shop, bank or brand is named (no endorsements or free publicity); tips are general and savings are labelled as rough estimates.'],
  ['Add spending with "Paid by" and a weekly cash total','Pilot findings: heavy cash use and lump-sum cash spending. Cash can be entered as one weekly total, and spending is split by how it was paid (cash, card, bank app, wallet).'],
  ['Plan tab scoreboard','Shows the same safe-to-spend, run-out and pace figures as the proposed solution, in a payday-chase format.'],
  ['Advisor plan','Updates when you save. Interim report, "MVP and Technical Approach": the recommendation engine is rule-based; "Analytics Applied" (4): transparent MVP rules. No AI or machine learning is used, in line with the proposal, and the screen says so.'],
@@ -1241,7 +1225,7 @@ function renderSave(c){if(!$('svIdeas'))return;
   opt.slice(0,2).forEach(p=>ideas.push(['o_'+p.n,`Trim ${p.n.toLowerCase()} by a quarter`,`${p.n} is a nice-to-have of ${pk(p.a)} this cycle. Spending a quarter less frees about ${pk(p.a/4)}.`,p.a/4*30/cyc]));
   if(+S.com>+S.comAlt)ideas.push(['com','Use the cheaper way to work',`${pk(S.com)} a day against ${pk(S.comAlt)} for the cheaper option, about ${Math.round(wdm)} work days a month.`,(S.com-S.comAlt)*wdm]);
   const dl=svDeals(),best={};dl.filter(d=>d.est).forEach(d=>best[d.label]=Math.max(best[d.label]||0,d.est));const dsum=Object.values(best).reduce((a,b)=>a+b,0);
-  if(dsum>0)ideas.push(['deal','Use card offers on planned shopping',`If you hold the matching cards, the offers below could take up to ${pk(dsum)} off what you already plan to buy.`,dsum*30/cyc]);
+  if(dsum>0)ideas.push(['deal','Use the cost-cutting tips below',`If the tips below save even a small share of your planned shopping, that is about ${pk(dsum)} a cycle – a rough estimate.`,dsum*30/cyc]);
   [...svPick].forEach(k=>{if(!ideas.some(i=>i[0]===k))svPick.delete(k)});
   const extra=ideas.filter(i=>svPick.has(i[0])).reduce((s,i)=>s+i[3],0),pm=perMonth+extra;
   const mBase=perMonth>0?Math.ceil(left/perMonth):Infinity,mNew=pm>0?Math.ceil(left/pm):Infinity,pct=goal?have/goal:0;
@@ -1251,15 +1235,43 @@ function renderSave(c){if(!$('svIdeas'))return;
     <div class="small" style="color:var(--hi);opacity:.85;margin-top:6px">${left<=0?'Set a new target to keep going.':mNew===Infinity?'Add a saving to get a date.':`At this pace: <b style="color:#e8c987">${mDate(mNew)}</b> (${mNew} month${mNew>1?'s':''})${extra>0&&mBase!==Infinity&&mBase>mNew?`<br>${mBase-mNew} month${mBase-mNew>1?'s':''} sooner than without your ideas`:''}`}</div></div></div>`;
   $('svIdeas').innerHTML=ideas.length?ideas.map(([k,t,d,v])=>`<button type="button" class="idea" data-idea="${esc(k)}" aria-pressed="${svPick.has(k)}"><span class="itop"><b>${esc(t)}</b><span class="ichk">✓</span></span><span class="small">${esc(d)}</span><span class="iamt">+${pk(v)} a month</span></button>`).join(''):'<p class="small">Your plan has no nice-to-haves or cheaper travel option yet. Add them in My inputs to see ideas here.</p>';
   $('svIdeas').querySelectorAll('[data-idea]').forEach(b=>b.onclick=()=>{const k=b.dataset.idea;svPick.has(k)?svPick.delete(k):svPick.add(k);renderSave(calc())});
-  $('svDeals').innerHTML=dl.map(d=>`<div class="deal ${d.items.length?'':'dim'}"><div class="d-top"><span class="badge ${d.items.length?'g':'l'}">${esc(d.label)}</span><span class="small">Valid: ${esc(d.until)}</span></div>
-    <h3>${esc(d.t)}</h3><div class="small">${esc(d.who)}</div>
-    ${d.est?`<div class="d-save">Could save up to <b>${pk(d.est)}</b><span class="small"> on your ${pk(d.spend)} ${esc(d.items.map(i=>i.n.toLowerCase()).join(' + '))} plan</span></div>`:d.items.length?`<div class="d-save small">Matches your ${esc(d.items.map(i=>i.n.toLowerCase()).join(' + '))} plan</div>`:'<div class="d-save small">Not in your current plan</div>'}
-    <details class="more"><summary>How it works</summary><p class="small">${esc(d.detail)}</p></details><a class="small" href="${esc(d.url)}" target="_blank" rel="noopener">See the offer ↗</a></div>`).join('')||'<p class="small">No current offers listed.</p>';
+  $('svDeals').innerHTML=dl.map(d=>`<div class="deal ${d.items.length?'':'dim'}"><div class="d-top"><span class="badge ${d.items.length?'g':'l'}">${esc(d.label)}</span><span class="small">${d.items.length?'Matches your plan':'General tip'}</span></div>
+    <h3>${esc(d.t)}</h3><p class="small">${esc(d.detail)}</p>
+    ${d.est?`<div class="d-save">If it saves ${Math.round(d.pct*100)}% of your ${pk(d.spend)} ${esc(d.items.map(i=>i.n.toLowerCase()).join(' + '))} plan: about <b>${pk(d.est)}</b></div>`:''}</div>`).join('');
   $('svAsOf').textContent=SV_ASOF;
   $('svHead').textContent=left<=0?'You reached your savings target':`Reach ${pk(goal)} by ${mNew===Infinity?'…':mDate(mNew)}`}
 $('svGoal').onfocus=e=>e.target.select();$('svHave').onfocus=e=>e.target.select();
 $('svGoal').onchange=e=>{const v=+e.target.value.replace(/[^\d]/g,'');if(v>0)S.goal=v;save();renderSave(calc())};
 $('svHave').onchange=e=>{S.saved=Math.max(0,+e.target.value.replace(/[^\d]/g,'')||0);save();renderSave(calc())};
+
+/* ============ HELPLINE (rule-based FAQ, no AI) ============ */
+const FAQ=[
+ {q:'How much can I spend this week?',k:'spend week safe how much allowance today daily budget left',a:()=>{if(!S.done)return 'Finish the quick setup first, then I can tell you.';const c=calc(),d=Math.max(0,c.free)/c.D;return `About ${pk(d*Math.min(7,c.D))} this week – roughly ${pk(d)} a day on average. That is after your bills, travel to work and saving are set aside. It is a guide, not a hard limit.`}},
+ {q:'When is my next salary?',k:'payday salary when next date arrive days',a:()=>{if(!S.done)return 'Finish the quick setup first.';const D=Math.max(1,Math.round((parse(S.pay)-today())/DAY)),p=+S.nextPct||1;return `You expect it on ${fmt(parse(S.pay))}, in ${D} days${p<1?`, and only about ${Math.round(p*100)}% of it (${pk(S.salary*p)})`:''}. To change it, open My inputs → Payday.`}},
+ {q:'My salary is late. What do I do?',k:'late delayed delay salary move payday not received',a:()=>'Open My inputs → Payday and tap how late it is (+5, +10, +15, +30 days) or pick the new date – it can be 40, 45 or 60 days away. The app spreads the same money over the extra days and updates your weekly figure.'},
+ {q:'I will get only part of my salary. How do I enter it?',k:'part partial half less salary amount portion full not full',a:()=>'In My inputs → Payday, under “How much will arrive?”, tap Full, 75%, Half or a quarter, or type the amount. If it will not cover next cycle’s bills, the Analytics & Advisor tab tells you how much to keep aside now.'},
+ {q:'How is “safe to spend” worked out?',k:'worked calculated calculate formula safe spend how figure number',a:()=>'Money you have now, minus bills due before payday, minus travel to work, minus your protected saving. What is left is divided by the days to payday; the headline shows one week of that.'},
+ {q:'What if my money will not last until payday?',k:'short shortfall run out not enough gap last',a:()=>'The Analytics & Advisor tab shows rescue options: trimming nice-to-haves, the cheaper way to work, or lowering the saving for this cycle. If cuts cannot close it, it shows the remaining gap honestly, with bills in due-date order.'},
+ {q:'How do I add spending or cash?',k:'add spending record expense cash weekly entry enter',a:()=>'Tap “+ Add spending”, type the amount and what it was, and choose how you paid. For cash, “Weekly cash total” lets you enter one amount for the week.'},
+ {q:'What does “Paid by” mean?',k:'paid by card cash wallet bank payment method',a:()=>'It records how you paid – cash, card, bank app or wallet – so you can see how much cash goes each week.'},
+ {q:'How do I change my bills or salary?',k:'change edit update bills salary inputs amount',a:()=>'Open My inputs. Tap any step at the top to jump to it – salary, payday, bills, spending, travel or saving – then press “Done – rebuild my plan”.'},
+ {q:'What is a must-have and a nice-to-have?',k:'must have nice to have essential optional difference',a:()=>'Must-haves are spending you cannot skip, like groceries. Nice-to-haves, like eating out, are the first place the advisor looks when money is short.'},
+ {q:'How does the savings target work?',k:'savings target goal save more reach',a:()=>'In Save more, set a target and what you have saved so far. The app shows when you will reach it at your current saving, and the ideas show how to get there sooner.'},
+ {q:'Is my data safe?',k:'data safe privacy private stored store secure share',a:()=>'Everything stays in this browser on your device. Nothing is uploaded, there is no account, and no bank connection.'},
+ {q:'Does it connect to my bank?',k:'bank connect link statement upload sync',a:()=>'No. You enter amounts yourself; the app never asks for bank details or statements.'},
+ {q:'Is this AI or financial advice?',k:'ai artificial intelligence advice financial adviser robot',a:()=>'Neither. Every answer and suggestion comes from fixed rules on your own numbers. It helps you plan; it is not financial advice.'}
+];
+let chatOpen=false;
+function chatAnswer(text){const t=text.toLowerCase().replace(/[^a-z0-9 ]/g,' '),w=t.split(/\s+/).filter(x=>x.length>2);
+  let best=null,score=0;FAQ.forEach(f=>{const s=w.filter(x=>f.k.includes(x)||f.q.toLowerCase().includes(x)).length;if(s>score){score=s;best=f}});
+  return score>0?best:null}
+function chatSay(who,html){const b=$('chatLog');b.insertAdjacentHTML('beforeend',`<div class="cmsg ${who}">${html}</div>`);b.scrollTop=b.scrollHeight}
+function chatAsk(text){chatSay('me',esc(text));const f=chatAnswer(text);
+  setTimeout(()=>chatSay('bot',f?esc(f.a()):'Sorry, I could not find an answer to that. Try one of the questions below, or reword it.'),RM?0:350)}
+function chatChips(){$('chatSug').innerHTML=FAQ.map((f,i)=>`<button type="button" data-fq="${i}">${esc(f.q)}</button>`).join('');$('chatSug').querySelectorAll('[data-fq]').forEach(b=>b.onclick=()=>chatAsk(FAQ[+b.dataset.fq].q))}
+$('chatBtn').onclick=()=>{chatOpen=!chatOpen;$('chatBox').hidden=!chatOpen;$('chatBtn').setAttribute('aria-expanded',chatOpen);if(chatOpen&&!$('chatLog').children.length){chatSay('bot','Hi! I am the Payday Rescue helpline. Ask a question or tap one below.');chatChips()}if(chatOpen)$('chatIn').focus()};
+$('chatX').onclick=()=>$('chatBtn').click();
+$('chatF').onsubmit=e=>{e.preventDefault();const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';chatAsk(v)};
 
 /* ============ ROUTER ============ */
 (S.bills||[]).forEach(b=>{if(!b.f)b.f=/school|fee|tuition/i.test(b.n)?'quarterly':'monthly'});
